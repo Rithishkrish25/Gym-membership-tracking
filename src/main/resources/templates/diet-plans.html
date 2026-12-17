@@ -20,7 +20,6 @@
             <!-- Diet plan cards -->
             <div class="diet-grid" th:if="${!dietPlans.isEmpty()}">
                 <div class="diet-card tilt" th:each="d, stat : ${dietPlans}">
-                    <div class="type-band" aria-hidden="true"><span>DIET</span></div>
 <div class="diet-head">
                         <div>
                             <div class="diet-name" th:text="${d.name}"></div>

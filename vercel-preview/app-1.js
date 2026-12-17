@@ -15,7 +15,6 @@ function parseDate(value){if(!value)return null;const p=String(value).slice(0,10
 function esc(text){return String(text==null?"":text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function money(fee){return"₹"+Number(fee).toLocaleString("en-IN");}
 
-// ---------- State, seed data, persistence ----------
 const STATE_KEY="gymTrackerStateV2";
 let pendingMigrationPush=false; // set when seed-merge adds new arrays; sync pushes it
 const SESSION_KEY="gymTrackerSessionV2";
@@ -62,7 +61,6 @@ function seedEquipment(){
   ];
 }
 function migrateState(s){
-  // Seed-merge arrays added in v3/v4 without touching existing data.
   let changed=false;
   if(!Array.isArray(s.classes)){s.classes=seedClasses();changed=true;}
   if(!Array.isArray(s.classBookings)){s.classBookings=seedClassBookings();changed=true;}
@@ -76,14 +74,16 @@ function migrateState(s){
     Math.max(100,...list.map(x=>Number(x.id)||0))+ (list.some(x=>Number(x.id)>=100)?1:0);};
   next(s.classes,"nextClassId");next(s.classBookings,"nextBookingId");
   next(s.equipment,"nextEquipmentId");next(s.trainers,"nextTrainerId");
-  if(s.version!==4){s.version=4;changed=true;}
+  (s.dietPlans||[]).forEach(d=>{if(!d.breakfastKcal){const k=mealKcal(d);
+    d.breakfastKcal=k.breakfast;d.lunchKcal=k.lunch;d.dinnerKcal=k.dinner;d.snacksKcal=k.snacks;changed=true;}});
+  if(s.version!==5){s.version=5;changed=true;}
   if(changed)pendingMigrationPush=true;
   return changed;
 }
 function seedState(){
   const rel=offset=>addDays(T,offset);
   return {
-    version:4,
+    version:5,
     updatedAt:0, // seed is "oldest" so cloud data always wins on a fresh device
     users:[
       {username:"admin",password:"admin123",role:"ADMIN",displayName:"Gym Admin",memberId:null},
@@ -142,22 +142,22 @@ function seedState(){
       [3,-3,"Weight Training",60,85.0],[6,-3,"Cardio",40,55.0]
     ].map(([memberId,offset,activity,minutes,weight],i)=>({id:i+1,memberId,workoutDate:rel(offset),activity,minutes,weight})),
     dietPlans:[
-      {id:1,name:"Weight Loss",calories:1600,goal:"Lose fat steadily",
+      {id:1,name:"Weight Loss",calories:1600,breakfastKcal:400,lunchKcal:560,dinnerKcal:480,snacksKcal:160,goal:"Lose fat steadily",
        breakfast:"2 idli + sambar, or vegetable upma (1 cup) + black coffee / green tea",
        lunch:"1 cup brown rice or 2 phulka, dal, mixed vegetable poriyal, curd, salad",
        dinner:"Grilled paneer / chicken (100 g) + sautéed vegetables, or vegetable soup + 1 phulka",
        snacks:"Buttermilk, 1 fruit (apple / guava), handful of roasted chana"},
-      {id:2,name:"Muscle Gain",calories:2800,goal:"Build muscle mass",
+      {id:2,name:"Muscle Gain",calories:2800,breakfastKcal:700,lunchKcal:980,dinnerKcal:840,snacksKcal:280,goal:"Build muscle mass",
        breakfast:"4 idli + sambar + 2 boiled eggs, or masala oats with milk + banana",
        lunch:"2 cups rice, chicken / paneer curry (150 g), dal, vegetable poriyal, curd",
        dinner:"3 phulka, egg / soya curry, dal, sautéed vegetables, glass of milk",
        snacks:"Peanut butter sandwich, banana shake with milk, handful of peanuts"},
-      {id:3,name:"Balanced",calories:2200,goal:"Maintain weight and energy",
+      {id:3,name:"Balanced",calories:2200,breakfastKcal:550,lunchKcal:770,dinnerKcal:660,snacksKcal:220,goal:"Maintain weight and energy",
        breakfast:"2 dosa + sambar + coconut chutney, or pongal (1 cup) + filter coffee",
        lunch:"1.5 cups rice or 3 phulka, dal / sambar, vegetable poriyal, curd, salad",
        dinner:"2 phulka, paneer / egg bhurji, mixed vegetables",
        snacks:"Seasonal fruit, buttermilk or tender coconut, small handful of nuts"},
-      {id:4,name:"High Protein",calories:2400,goal:"High protein for strength training",
+      {id:4,name:"High Protein",calories:2400,breakfastKcal:600,lunchKcal:840,dinnerKcal:720,snacksKcal:240,goal:"High protein for strength training",
        breakfast:"3 egg-white omelette + 2 whole eggs, or sprouted moong sundal + milk",
        lunch:"1.5 cups rice, grilled chicken / paneer (150 g), dal, vegetables, curd",
        dinner:"Soya chunk curry or fish curry, 2 phulka, sautéed greens",
@@ -183,8 +183,6 @@ function seedState(){
   };
 }
 function serializeState(s){
-  // Convert Date fields to yyyy-mm-dd explicitly (JSON.stringify would
-  // otherwise call Date.toJSON() first and store full ISO datetimes).
   const copy=JSON.parse(JSON.stringify(s));
   const put=(list,field,src)=>list.forEach((item,i)=>{item[field]=src[i][field]?fmt(src[i][field]):null;});
   put(copy.members,"validUntil",s.members);
@@ -221,13 +219,9 @@ function syncChipHtml(){
     +'<span class="sync-dot" aria-hidden="true"></span>'+label+"</span>";
 }
 function persistLocal(){
-  // Mirror state to localStorage WITHOUT stamping/pushing (seeding and
-  // adopting cloud data must not look like a new local mutation).
   try{localStorage.setItem(STATE_KEY,serializeState(state));}catch(e){/* storage full/blocked: keep running in memory */}
 }
 function saveState(){
-  // Every mutation lands here: stamp, save locally at once, then push to
-  // the cloud demo store (debounced, engine in app-3.js).
   state.updatedAt=Date.now();
   persistLocal();
   if(typeof scheduleSyncPush==="function")scheduleSyncPush();
@@ -406,7 +400,7 @@ function addDietPlan(name,calories,goal,breakfast,lunch,dinner,snacks){
     throw new Error("Breakfast, lunch and dinner meals are required.");
   const diet={id:state.counters.nextDietId++,name:name.trim(),calories:Number(calories),
     goal:goal.trim()||"General fitness",breakfast:breakfast.trim(),lunch:lunch.trim(),
-    dinner:dinner.trim(),snacks:snacks.trim()||"—"};
+    dinner:dinner.trim(),snacks:snacks.trim()||"—",...(()=>{const k=mealKcal({calories:Number(calories)});return{breakfastKcal:k.breakfast,lunchKcal:k.lunch,dinnerKcal:k.dinner,snacksKcal:k.snacks};})()};
   state.dietPlans.push(diet);saveState();return diet;
 }
 function assignDiet(memberId,dietPlanId){
@@ -560,7 +554,6 @@ function csvCell(value){
   return/[",\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;
 }
 
-// ---------- App state and shell ----------
 let view=currentUser?homeView():"dashboard";
 let viewParam=null;
 let memberFilter="all",memberSearch="",planSearch="",renewalSearch="",
@@ -697,9 +690,13 @@ function deniedHtml(){
     +(isMember()?"My Profile":"Dashboard")+"</button>")+"</div>";
 }
 function mealRowsHtml(diet){
-  const row=(label,value)=>'<div class="meal-row"><span class="meal-name">'+label+"</span><span>"+esc(value)+"</span></div>";
-  return '<div class="meal-rows">'+row("Breakfast",diet.breakfast)+row("Lunch",diet.lunch)
-    +row("Dinner",diet.dinner)+row("Snacks",diet.snacks)+"</div>";
+  const k=mealKcal(diet);
+  const row=(label,value,kcal)=>'<div class="meal-row"><span class="meal-name">'+label+"</span><span>"+esc(value)
+    +'</span><span class="meal-kcal">≈'+kcal+" kcal</span></div>";
+  return '<div class="meal-rows">'+row("Breakfast",diet.breakfast,k.breakfast)+row("Lunch",diet.lunch,k.lunch)
+    +row("Dinner",diet.dinner,k.dinner)+row("Snacks",diet.snacks,k.snacks)
+    +'<div class="meal-row meal-total"><span class="meal-name">Total / day</span><span></span><span class="meal-kcal">≈'
+    +diet.calories+" kcal</span></div></div>";
 }
 function dietPanelHtml(member){
   const current=currentDiet(member.id);
@@ -712,6 +709,8 @@ function dietPanelHtml(member){
     +'<p class="subtitle" style="margin-bottom:6px">'+esc(current.plan.goal)
     +" · Assigned by "+esc(current.assignment.assignedBy)+" on "+fmtNice(current.assignment.assignedDate)+"</p>"
     +mealRowsHtml(current.plan)
+    +'<p class="subtitle">Balance today: <b>'+(current.plan.calories-calorieSummary(member.id).todayKcal)
+    +' kcal</b> (intake − burned today '+calorieSummary(member.id).todayKcal+' kcal, estimate)</p>'
     +'<p style="color:var(--muted);font-size:12.5px">General guidance only — not medical advice.</p></div>';
 }
 function calendarHtml(memberId){
@@ -737,7 +736,6 @@ function calendarHtml(memberId){
     +'<span><span class="sw" style="background:#fff;outline:2px solid var(--lime);outline-offset:-2px"></span>Today</span></div>';
 }
 
-// ---------- Cinematic image strips / hero layers ----------
 function stripHtml(img,pos,tint,eyebrow,title,sub){
   const x=parseInt(pos,10);
   const crop=isNaN(x)?"centre":(x<=30?"left":(x>=70?"right":"centre"));
@@ -754,7 +752,6 @@ function heroLayersHtml(img){
 }
 
 
-// ---------- 3D dumbbell (identical to app) ----------
 function dumbbellHtml(cls){return '<div class="db-stage '+cls+'"><canvas class="db3d-canvas" data-dumbbell3d'+(cls===""?' data-db3d-intro="true"':"")+' aria-label="Interactive 3D dumbbell - drag to rotate"></canvas><div class="db-fallback" aria-hidden="true"><div class="db-bar"></div><i class="db-plate big face" style="left:calc(50% - 150px)"></i><i class="db-plate mid face" style="left:calc(50% - 118px)"></i><i class="db-plate big face" style="left:calc(50% + 126px)"></i><i class="db-plate mid face" style="left:calc(50% + 98px)"></i></div><div class="db-caption">Drag to rotate · 20 kg</div></div>';}
 
 // ---------- Login ----------
@@ -830,7 +827,6 @@ function doLogin(event){
   return false;
 }
 
-// ---------- Dashboard (admin + trainer) ----------
 function dashboardHtml(){
   const active=activeMembers().length;
   const expired=state.members.length-active;

@@ -83,6 +83,7 @@
                 </div>
             </div>
 
+            <div th:replace="~{fragments/layout :: caloriePanel(${stats}, ${currentDiet})}"></div>
             <div class="grid-2 section-gap">
                 <div class="panel">
                     <div class="panel-head"><h2>My Member Code</h2>
@@ -163,7 +164,7 @@
                         <input type="number" name="minutes" min="1" placeholder="45" required></div>
                     <div class="form-group"><label>Weight (kg)</label>
                         <input type="number" name="weight" step="0.1" min="0.1" max="500" placeholder="70.5" required></div>
-                    <button type="submit" class="btn">Log Workout</button>
+                    <span class="kcal-estimate hint">Enter activity, minutes and weight to see calorie estimate</span><button type="submit" class="btn">Log Workout</button>
                 </form>
             </div>
 
@@ -173,13 +174,13 @@
                     <div class="panel-head"><h2>My Workout History</h2><span class="hint" th:text="${stats['workoutCount'] + ' sessions'}"></span></div>
                     <div class="table-wrap" th:if="${!workouts.isEmpty()}">
                         <table>
-                            <thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th></tr></thead>
+                            <thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th><th>Calories</th></tr></thead>
                             <tbody>
                             <tr th:each="w : ${workouts}">
                                 <td th:text="${#temporals.format(w.workoutDate, 'd MMM yyyy')}"></td>
                                 <td th:text="${w.activity}"></td>
                                 <td th:text="${w.minutes}"></td>
-                                <td><span th:text="${w.weight}"></span> kg</td>
+                                <td><span th:text="${w.weight}"></span> kg</td><td><span class="chip" th:text="${'≈' + w.caloriesBurned + ' kcal'}"></span></td>
                             </tr>
                             </tbody>
                         </table>

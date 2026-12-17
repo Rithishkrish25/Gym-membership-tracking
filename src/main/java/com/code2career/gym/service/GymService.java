@@ -835,6 +835,7 @@ public class GymService {
         if (!visitDays.contains(day)) day = day.minusDays(1);
         while (visitDays.contains(day)) { streak++; day = day.minusDays(1); }
         stats.put("streak", streak);
+        stats.putAll(CalorieService.summary(workouts, today));
         return stats;
     }
 

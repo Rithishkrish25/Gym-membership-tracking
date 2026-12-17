@@ -25,5 +25,9 @@ public class Workout {
     public int getMinutes() { return minutes; }
     public void setMinutes(int minutes) { this.minutes = minutes; }
     public double getWeight() { return weight; }
+    /** Estimated kcal burned (MET formula), computed, not stored. */
+    public long getCaloriesBurned() {
+        return com.code2career.gym.service.CalorieService.estimateKcal(activity, minutes, weight);
+    }
     public void setWeight(double weight) { this.weight = weight; }
 }

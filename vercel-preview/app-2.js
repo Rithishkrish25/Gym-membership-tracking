@@ -72,7 +72,6 @@ function exportMembersCsv(){
   showToast("Members CSV downloaded.");
 }
 
-// ---------- Member form (admin) ----------
 function memberFormHtml(){
   const member=viewParam?memberById(viewParam):null;
   return stripHtml("","24% 42%","tint-teal","Members register",member?"Edit Member":"Register Member",
@@ -125,7 +124,7 @@ function plansHtml(){
     const popular=planRenewalCount(p)>0&&planRenewalCount(p)===maxCount;
     return '<div class="plan-card tilt'+(popular?" popular":"")+'">'
       +(popular?'<div class="plan-tag">Most Popular</div>':"")
-      +'<div class="type-band" aria-hidden="true"><span>PLAN</span></div>'
+      +'<div class="card-photo"><img src="images/'+(p.days<=30?"plan-monthly":p.days<=90?"plan-quarterly":p.days<=180?"plan-halfyearly":"plan-annual")+'.webp" alt="'+esc(p.name)+' plan training photo" loading="lazy"></div>'
       +'<div class="plan-name">'+esc(p.name)+"</div>"
       +'<div class="plan-price">'+money(p.fee)+"<small> / "+p.days+" days</small></div>"
       +'<div class="plan-meta">About ₹'+Math.round(p.fee/p.days)+" per day</div>"
@@ -187,7 +186,6 @@ function submitPlanForm(event){
   return false;
 }
 
-// ---------- Member details (admin + trainer) ----------
 function weightChartSvg(history){
   if(!history.length)return"";
   const weights=history.map(w=>w.weight);
@@ -223,6 +221,7 @@ function workoutFormHtml(memberId,stayView){
     +'<input type="number" name="minutes" min="1" placeholder="45" required></div>'
     +'<div class="form-group"><label>Weight (kg)</label>'
     +'<input type="number" name="weight" step="0.1" min="0.1" max="500" placeholder="70.5" required></div>'
+    +'<span class="kcal-estimate hint">Enter activity, minutes and weight to see calorie estimate</span>'
     +'<button type="submit" class="btn">Log Workout</button></form>';
 }
 function profileHeadHtml(m,stats,actionsHtml){
@@ -262,7 +261,8 @@ function memberDetailsHtml(){
   const attendanceRows=stats.visits.map(a=>"<tr><td>"+fmtNice(a.visitDate)+"</td><td>"
     +a.visitDate.toLocaleDateString("en-GB",{weekday:"long"})+"</td></tr>").join("");
   const workoutRows=[...history].reverse().map(w=>"<tr><td>"+fmtNice(w.workoutDate)+"</td>"
-    +"<td>"+esc(w.activity)+"</td><td>"+w.minutes+"</td><td>"+w.weight+" kg</td></tr>").join("");
+    +"<td>"+esc(w.activity)+"</td><td>"+w.minutes+"</td><td>"+w.weight+" kg</td>"
+    +'<td><span class="chip">≈'+workoutKcal(w)+" kcal</span></td></tr>").join("");
   const actions='<div class="row-actions">'
     +(isAdmin()?'<button type="button" class="btn btn-outline" onclick="go(\'memberCard\','+m.id+')">Print Member Card</button>'
       +'<button type="button" class="btn btn-outline" onclick="go(\'memberForm\','+m.id+')">Edit Member</button>':"")
@@ -271,6 +271,7 @@ function memberDetailsHtml(){
   return stripHtml("","50% 58%","","Member Profile",esc(m.name),
       "Membership, attendance, workouts, diet and renewal history in one place.")
     +profileHeadHtml(m,stats,actions)
+    +caloriePanelHtml(m)
     +memberCard3dHtml(m,stats)
     +'<div class="grid-2 section-gap">'
     +(isAdmin()
@@ -330,7 +331,7 @@ function memberDetailsHtml(){
     +'<div class="panel"><div class="panel-head"><h2>Workout History</h2><span class="hint">'
     +stats.workoutCount+" sessions</span></div>"
     +(workoutRows
-      ?'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th></tr></thead><tbody>'
+      ?'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th><th>Calories</th></tr></thead><tbody>'
         +workoutRows+"</tbody></table></div>"
       :emptyState("No workouts yet","Logged workouts will appear here."))
     +"</div></div>";
@@ -368,7 +369,6 @@ function submitAssignDiet(event,memberId){
   return false;
 }
 
-// ---------- Member card (print, admin) ----------
 function memberCardHtml(){
   const m=memberById(viewParam);
   if(!m)return emptyState("Member not found","This member does not exist.");
@@ -399,7 +399,6 @@ function memberCardHtml(){
     +'<button type="button" class="btn btn-outline" onclick="go(\'memberDetails\','+m.id+')">Back to Member</button></div>';
 }
 
-// ---------- Renewals + receipt (admin) ----------
 function renewalsHtml(){
   const text=renewalSearch.trim().toLowerCase();
   const list=[...state.renewals].sort((a,b)=>b.startDate-a.startDate||b.id-a.id)
@@ -491,7 +490,6 @@ function receiptHtml(){
     +'<button type="button" class="btn btn-outline" onclick="go(\'renewals\')">All Renewals</button></div>';
 }
 
-// ---------- Attendance (admin + trainer) ----------
 function attendanceHtml(){
   const text=attendanceSearch.trim().toLowerCase();
   const list=[...state.attendance].sort((a,b)=>b.visitDate-a.visitDate||b.id-a.id)
@@ -624,7 +622,6 @@ function exportMonthlyReportCsv(){
   showToast("Monthly attendance report CSV downloaded.");
 }
 
-// ---------- Workouts (admin + trainer) ----------
 function workoutsHtml(){
   const text=workoutSearch.trim().toLowerCase();
   const list=[...state.workouts].sort((a,b)=>b.workoutDate-a.workoutDate||b.id-a.id)
@@ -638,14 +635,17 @@ function workoutsHtml(){
     const m=memberById(w.memberId);
     return '<tr><td><a href="#" onclick="go(\'memberDetails\','+m.id+');return false" style="font-weight:700;color:inherit">'
       +esc(m.name)+"</a></td><td>"+fmtNice(w.workoutDate)+'</td><td><span class="chip">'
-      +esc(w.activity)+"</span></td><td>"+w.minutes+"</td><td>"+w.weight+" kg</td></tr>";
+      +esc(w.activity)+"</span></td><td>"+w.minutes+"</td><td>"+w.weight+" kg</td>"
+      +'<td><span class="chip">≈'+workoutKcal(w)+" kcal</span></td></tr>";
   }).join("");
   const breakdown=activityBreakdown();
   return stripHtml("gym-barbell.webp","62% 58%","","Workout log","Workouts",
       "Log workouts and body weight, and see weekly activity at a glance.")
     +'<div class="grid-main section-gap">'
     +'<div class="panel"><div class="panel-head"><h2>Workout Minutes — Last 7 Days</h2>'
-    +'<span class="hint"><b>'+weekMinutes+"</b> minutes total</span></div>"
+    +'<span class="hint"><b>'+weekMinutes+"</b> minutes · <b>"
+    +state.workouts.filter(w=>w.workoutDate>addDays(T,-7)&&w.workoutDate<=T).reduce((s,w)=>s+workoutKcal(w),0)
+    +" kcal burned this week (estimate)</span></div>"
     +barChart(weeklyWorkoutMinutes(),"Bar chart of workout minutes for the last seven days")+"</div>"
     +'<div class="panel"><div class="panel-head"><h2>Activity Breakdown</h2><span class="hint">Sessions logged</span></div>'
     +(breakdown.length?miniBars(breakdown):emptyState("No workouts yet","Log the first workout below."))
@@ -662,15 +662,16 @@ function workoutsHtml(){
     +'<input type="number" name="minutes" min="1" placeholder="45" required></div>'
     +'<div class="form-group"><label>Weight (kg)</label>'
     +'<input type="number" name="weight" step="0.1" min="0.1" max="500" placeholder="70.5" required></div>'
+    +'<span class="kcal-estimate hint">Enter activity, minutes and weight to see calorie estimate</span>'
     +'<button type="submit" class="btn">Log Workout</button></form>'
-    +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Date cannot be in the future. Minutes must be more than 0. Weight must be more than 0 and at most 500 kg.</p></div>'
+    +'<p style="color:var(--muted);font-size:12.5px;margin-top:10px">Calories are estimated (MET × weight × hours). Date cannot be in the future. Minutes must be more than 0. Weight must be more than 0 and at most 500 kg.</p></div>'
     +'<div class="toolbar"><h2>Workout History</h2>'
     +'<form class="search-form" onsubmit="return submitWorkoutSearch(event)">'
     +'<input type="search" name="search" placeholder="Search by member or activity" value="'+esc(workoutSearch)+'">'
     +'<button type="submit" class="btn btn-outline">Search</button></form></div>'
     +'<div class="panel" style="padding-top:8px">'
     +(rows
-      ?'<div class="table-wrap"><table><thead><tr><th>Member</th><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th></tr></thead><tbody>'
+      ?'<div class="table-wrap"><table><thead><tr><th>Member</th><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th><th>Calories Burned</th></tr></thead><tbody>'
         +rows+"</tbody></table></div>"
       :emptyState("No workouts found","Try a different search, or log a workout above."))
     +"</div>";
@@ -680,13 +681,12 @@ function submitWorkoutForm(event){
   const form=event.target;
   try{
     logWorkout(form.memberId.value,form.workoutDate.value,form.activity.value,form.minutes.value,form.weight.value);
-    errorMessage="";showToast("Workout logged successfully.");
+    errorMessage="";showToast("Workout logged — approx "+estimateKcal(form.activity.value,form.minutes.value,form.weight.value)+" kcal burned (estimate).");
   }catch(e){fail(e);}
   return false;
 }
 
 
-// ---------- Trainers (admin manages; shown on Trainers & Ratings page) ----------
 const trainerById=id=>(state.trainers||[]).find(t=>t.id===Number(id));
 const activeTrainers=()=>(state.trainers||[]).filter(t=>t.active);
 const trainerLabel=(id,fallback)=>{const t=trainerById(id);return t?t.name:(fallback||"Head Trainer");};
@@ -813,7 +813,6 @@ function trainersSectionHtml(){
 const trainerOptionsHtml=()=>activeTrainers().map(t=>
   '<option value="'+t.id+'">'+esc(t.name)+' — '+esc(t.specialization)+'</option>').join("");
 
-// ---------- Group classes (all roles) ----------
 function classCardHtml(cls){
   const date=nextClassDate(cls.day);
   const booked=bookingsFor(cls.id,date);
@@ -929,13 +928,13 @@ function submitCodeCheckIn(event){
   return false;
 }
 
-// ---------- Equipment (all roles; toggle admin/trainer) ----------
 function equipmentShowcaseHtml(){
-  const zones=[["Cable Station","Strength Zone · guided cable training"],["Free Weights","Barbells and dumbbells for strength"],["Cardio Zone","Treadmills, ellipticals and spin bikes"]];
+  const zones=[["Cable Station","Strength Zone · guided cable training","zone-cable.webp"],["Free Weights","Barbells and dumbbells for strength","zone-freeweights.webp"],["Cardio Zone","Treadmills, ellipticals and spin bikes","zone-cardio.webp"]];
   return '<div class="panel section-gap" style="margin-top:20px"><div class="panel-head">'
     +'<h2>Inside the Gym</h2><span class="hint">Equipment zones included with every plan</span></div>'
     +'<div class="showcase-grid">'
-    +zones.map(([label,sub])=>'<div class="showcase-card type-showcase tilt">'
+    +zones.map(([label,sub,img])=>'<div class="showcase-card photo-showcase tilt">'
+      +'<img src="images/'+img+'" alt="'+label+' at the gym" loading="lazy">'
       +'<div class="showcase-label"><b>'+label+"</b><span>"+sub+"</span></div></div>").join("")
     +"</div></div>";
 }
@@ -947,7 +946,7 @@ function equipmentHtml(){
   const crops=["38% 45%","62% 40%","50% 58%","74% 48%","26% 52%","56% 36%","44% 62%","68% 55%"];
   const cards=state.equipment.map((eq,idx)=>{
     const days=eq.lastServiceDate?Math.round((T-eq.lastServiceDate)/86400000):null;
-    return '<div class="equip-card tilt"><div class="type-band" aria-hidden="true"><span>'+esc(eq.zone)+'</span></div>'
+    return '<div class="equip-card tilt">'
       +'<div class="panel-head" style="margin-bottom:2px"><div class="plan-name">'+esc(eq.name)+"</div>"
       +'<span class="badge '+(eq.status==="Working"?"badge-active":"badge-expired")+'">'+esc(eq.status)+"</span></div>"
       +'<div class="plan-meta">'+esc(eq.zone)+" · Quantity "+eq.quantity+"</div>"

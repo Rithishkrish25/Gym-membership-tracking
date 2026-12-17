@@ -157,6 +157,10 @@ CREATE TABLE IF NOT EXISTS equipment (
 
 -- Migration for databases created before trainer management: add the
 -- trainer_id columns + foreign keys if they are not there yet.
+ALTER TABLE diet_plans ADD COLUMN IF NOT EXISTS breakfast_kcal INT DEFAULT 0;
+ALTER TABLE diet_plans ADD COLUMN IF NOT EXISTS lunch_kcal INT DEFAULT 0;
+ALTER TABLE diet_plans ADD COLUMN IF NOT EXISTS dinner_kcal INT DEFAULT 0;
+ALTER TABLE diet_plans ADD COLUMN IF NOT EXISTS snacks_kcal INT DEFAULT 0;
 ALTER TABLE ratings ADD COLUMN IF NOT EXISTS trainer_id BIGINT;
 ALTER TABLE classes ADD COLUMN IF NOT EXISTS trainer_id BIGINT;
 ALTER TABLE ratings ADD CONSTRAINT IF NOT EXISTS fk_ratings_trainer

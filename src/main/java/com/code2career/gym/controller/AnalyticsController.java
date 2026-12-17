@@ -51,6 +51,7 @@ public class AnalyticsController {
                 analyticsService.getConsistencyLeaderboard(today));
         model.addAttribute("classPopularity",
                 analyticsService.getClassPopularity());
+        model.addAttribute("calorieAnalytics", analyticsService.getCalorieAnalytics(today));
         model.addAttribute("equipmentHealth",
                 analyticsService.getEquipmentHealth(today));
         // Retention donut: circumference about 251.2 units for r = 40

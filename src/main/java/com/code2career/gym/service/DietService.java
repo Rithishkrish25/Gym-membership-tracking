@@ -37,6 +37,9 @@ public class DietService {
         d.setLunch(rs.getString("lunch"));
         d.setDinner(rs.getString("dinner"));
         d.setSnacks(rs.getString("snacks"));
+        try { d.setBreakfastKcal(rs.getInt("breakfast_kcal")); d.setLunchKcal(rs.getInt("lunch_kcal"));
+              d.setDinnerKcal(rs.getInt("dinner_kcal")); d.setSnacksKcal(rs.getInt("snacks_kcal"));
+        } catch (java.sql.SQLException ignored) { /* pre-migration row: fallback split */ }
         return d;
     };
 
@@ -81,11 +84,12 @@ public class DietService {
             throw new IllegalArgumentException("Calories must be between 1 and 10000 per day.");
         if (isBlank(plan.getBreakfast()) || isBlank(plan.getLunch()) || isBlank(plan.getDinner()))
             throw new IllegalArgumentException("Breakfast, lunch and dinner are required.");
-        jdbc.update("INSERT INTO diet_plans (name, goal, calories, breakfast, lunch, dinner, snacks) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        jdbc.update("INSERT INTO diet_plans (name, goal, calories, breakfast, lunch, dinner, snacks, breakfast_kcal, lunch_kcal, dinner_kcal, snacks_kcal) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 plan.getName().trim(), plan.getGoal().trim(), plan.getCalories(),
                 plan.getBreakfast().trim(), plan.getLunch().trim(), plan.getDinner().trim(),
-                isBlank(plan.getSnacks()) ? null : plan.getSnacks().trim());
+                isBlank(plan.getSnacks()) ? null : plan.getSnacks().trim(),
+                plan.getBreakfastKcal(), plan.getLunchKcal(), plan.getDinnerKcal(), plan.getSnacksKcal());
     }
 
     /** Assign a diet plan to a member (admin or trainer action). */

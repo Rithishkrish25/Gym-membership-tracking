@@ -153,6 +153,8 @@ public class RecordController {
         model.addAttribute("weeklyChart", service.getWeeklyWorkoutMinutes(today));
         model.addAttribute("activityBreakdown", service.getActivityBreakdown());
         model.addAttribute("workoutMinutesThisWeek", service.getWorkoutMinutesThisWeek(today));
+        model.addAttribute("caloriesWeek",
+                com.code2career.gym.service.CalorieService.summary(service.getAllWorkouts(), today).get("caloriesWeek"));
         model.addAttribute("search", search);
         model.addAttribute("today", today);
         return "workouts";
@@ -174,7 +176,8 @@ public class RecordController {
             workout.setMinutes(minutes);
             workout.setWeight(weight);
             service.addWorkout(workout, LocalDate.now());
-            flash.addFlashAttribute("success", "Workout logged successfully.");
+            flash.addFlashAttribute("success", "Workout logged — approx "
+                    + workout.getCaloriesBurned() + " kcal burned (estimate).");
         } catch (IllegalArgumentException e) {
             flash.addFlashAttribute("error", e.getMessage());
         }

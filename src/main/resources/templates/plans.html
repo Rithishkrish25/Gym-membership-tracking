@@ -23,7 +23,7 @@
                 <div class="plan-card tilt" th:each="p, stat : ${plans}"
                      th:classappend="${p.renewalCount > 0 and p.renewalCount == maxRenewalCount} ? 'popular'">
                     <div class="plan-tag" th:if="${p.renewalCount > 0 and p.renewalCount == maxRenewalCount}">Most Popular</div>
-                    <div class="type-band" aria-hidden="true"><span>PLAN</span></div>
+                    <div class="card-photo"><img th:src="${p.days <= 30 ? '/images/plan-monthly.jpg' : (p.days <= 90 ? '/images/plan-quarterly.jpg' : (p.days <= 180 ? '/images/plan-halfyearly.jpg' : '/images/plan-annual.jpg'))}" th:alt="${p.name + ' plan training photo'}" loading="lazy"></div>
 <div class="plan-name" th:text="${p.name}"></div>
                     <div class="plan-price">₹<span th:text="${#numbers.formatInteger(p.fee, 1, 'COMMA')}"></span><small> / <span th:text="${p.days}"></span> days</small></div>
                     <div class="plan-meta">About ₹<span th:text="${#numbers.formatDecimal(p.feePerDay, 1, 0)}"></span> per day</div>
@@ -45,22 +45,25 @@
 
             <!-- Equipment 3D showcase: tilt photo cards, restrained -->
             <div class="panel reveal section-gap" style="margin-top:20px">
-                <div class="panel-head"><h2>Train With</h2>
-                    <span class="hint">Every plan includes full floor access</span></div>
+                <div class="panel-head"><h2>Inside the Gym</h2>
+                    <span class="hint">Equipment zones included with every plan</span></div>
                 <div class="showcase-grid">
-                    <div class="showcase-card type-showcase tilt">
+                    <div class="showcase-card photo-showcase tilt">
+                        <img src="/images/zone-cable.jpg" alt="Cable Station at the gym" loading="lazy">
                         <div class="showcase-copy">
                             <div class="showcase-name">Cable Station</div>
                             <div class="showcase-spec">Strength Zone · guided resistance training</div>
                         </div>
                     </div>
-                    <div class="showcase-card type-showcase tilt">
+                    <div class="showcase-card photo-showcase tilt">
+                        <img src="/images/zone-freeweights.jpg" alt="Free Weights at the gym" loading="lazy">
                         <div class="showcase-copy">
                             <div class="showcase-name">Free Weights</div>
                             <div class="showcase-spec">Dumbbells, barbells and bench press</div>
                         </div>
                     </div>
-                    <div class="showcase-card type-showcase tilt">
+                    <div class="showcase-card photo-showcase tilt">
+                        <img src="/images/zone-cardio.jpg" alt="Cardio Zone at the gym" loading="lazy">
                         <div class="showcase-copy">
                             <div class="showcase-name">Cardio Zone</div>
                             <div class="showcase-spec">Treadmills, ellipticals and rowing</div>

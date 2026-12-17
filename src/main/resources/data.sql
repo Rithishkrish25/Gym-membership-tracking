@@ -203,6 +203,11 @@ SELECT * FROM (
         'Greek curd / hung curd bowl, sprouted chana, or a glass of milk'
 ) WHERE NOT EXISTS (SELECT 1 FROM diet_plans);
 
+UPDATE diet_plans SET breakfast_kcal=400, lunch_kcal=560, dinner_kcal=480, snacks_kcal=160 WHERE id=1 AND breakfast_kcal=0;
+UPDATE diet_plans SET breakfast_kcal=700, lunch_kcal=980, dinner_kcal=840, snacks_kcal=280 WHERE id=2 AND breakfast_kcal=0;
+UPDATE diet_plans SET breakfast_kcal=550, lunch_kcal=770, dinner_kcal=660, snacks_kcal=220 WHERE id=3 AND breakfast_kcal=0;
+UPDATE diet_plans SET breakfast_kcal=600, lunch_kcal=840, dinner_kcal=720, snacks_kcal=240 WHERE id=4 AND breakfast_kcal=0;
+
 -- Diet assignments: Arun follows Muscle Gain, Priya follows Weight Loss.
 INSERT INTO member_diets (id, member_id, diet_plan_id, assigned_date, assigned_by)
 SELECT * FROM (

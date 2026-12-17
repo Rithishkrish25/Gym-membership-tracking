@@ -53,7 +53,6 @@ function dietHtml(){
     const assigned=state.memberDiets.filter(a=>a.dietPlanId===d.id)
       .map(a=>memberById(a.memberId)).filter(Boolean);
     return '<div class="plan-card tilt">'
-      +'<div class="type-band" aria-hidden="true"><span>DIET</span></div>'
       +'<div class="panel-head" style="margin-bottom:2px">'
       +'<div class="plan-name">'+esc(d.name)+'</div><span class="kcal-chip">≈ '+d.calories+" kcal / day</span></div>"
       +'<div class="plan-meta">'+esc(d.goal)+"</div>"
@@ -197,7 +196,8 @@ function myProfileHtml(){
   const renewalRows=stats.memberRenewals.map(r=>"<tr><td><b>"+esc(r.planName)+"</b></td>"
     +"<td>"+money(r.fee)+"</td><td>"+fmtNice(r.startDate)+"</td><td>"+fmtNice(r.endDate)+"</td></tr>").join("");
   const workoutRows=[...history].reverse().map(w=>"<tr><td>"+fmtNice(w.workoutDate)+"</td>"
-    +"<td>"+esc(w.activity)+"</td><td>"+w.minutes+"</td><td>"+w.weight+" kg</td></tr>").join("");
+    +"<td>"+esc(w.activity)+"</td><td>"+w.minutes+"</td><td>"+w.weight+" kg</td>"
+    +'<td><span class="chip">≈'+workoutKcal(w)+" kcal</span></td></tr>").join("");
   const myRatings=state.ratings.filter(r=>r.memberId===m.id)
     .sort((a,b)=>b.date-a.date||b.id-a.id);
   const ratedToday=myRatings.some(r=>fmt(r.date)===fmt(T));
@@ -223,6 +223,7 @@ function myProfileHtml(){
     +'<div class="hero-stat"><div class="n">'+(stats.latestWeight===null?"—":stats.latestWeight+'<small style="font-size:14px"> kg</small>')+'</div><div class="l">Latest Weight</div></div>'
     +"</div></div></div>"
     +profileHeadHtml(m,stats,"")
+    +caloriePanelHtml(m)
     +memberCard3dHtml(m,stats)
     +'<div class="grid-2 section-gap"><div>'+dietPanelHtml(m)+"</div>"
     +'<div class="panel">'+calendarHtml(m.id)+"</div></div>"
@@ -264,7 +265,7 @@ function myProfileHtml(){
     +'<div class="panel"><div class="panel-head"><h2>My Workout History</h2><span class="hint">'
     +stats.workoutCount+" sessions · "+stats.totalWorkoutMinutes+" minutes total</span></div>"
     +(workoutRows
-      ?'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th></tr></thead><tbody>'
+      ?'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th><th>Calories</th></tr></thead><tbody>'
         +workoutRows+"</tbody></table></div>"
       :emptyState("No workouts yet","Logged workouts will appear here."))
     +"</div>";
@@ -460,6 +461,7 @@ function analyticsHtml(){
     +'<p class="analytics-note">General guidance only — not medical advice.</p></div>'
     +'<div class="panel"><div class="panel-head"><h2>Trainer Rating Distribution</h2><span class="hint">★ '
     +averageRating().toFixed(1)+" average · "+totalRatings+' ratings</span></div>'+dist+"</div></div>"
+    +topBurnersHtml()
     +analyticsExtraHtml();
 }
 // ----- Analytics additions: churn, forecast, heatmap, leaderboard -----

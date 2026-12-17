@@ -258,10 +258,11 @@
 
 <!-- Meal rows of a diet plan (reused on diet page, profile and /my) -->
 <div class="meal-rows" th:fragment="mealRows(diet)">
-    <div class="meal-row"><span class="meal-name">Breakfast</span><span th:text="${diet.breakfast}"></span></div>
-    <div class="meal-row"><span class="meal-name">Lunch</span><span th:text="${diet.lunch}"></span></div>
-    <div class="meal-row"><span class="meal-name">Dinner</span><span th:text="${diet.dinner}"></span></div>
-    <div class="meal-row" th:if="${diet.snacks != null}"><span class="meal-name">Snacks</span><span th:text="${diet.snacks}"></span></div>
+    <div class="meal-row"><span class="meal-name">Breakfast</span><span th:text="${diet.breakfast}"></span><span class="meal-kcal" th:text="${'≈' + diet.breakfastKcal + ' kcal'}"></span></div>
+    <div class="meal-row"><span class="meal-name">Lunch</span><span th:text="${diet.lunch}"></span><span class="meal-kcal" th:text="${'≈' + diet.lunchKcal + ' kcal'}"></span></div>
+    <div class="meal-row"><span class="meal-name">Dinner</span><span th:text="${diet.dinner}"></span><span class="meal-kcal" th:text="${'≈' + diet.dinnerKcal + ' kcal'}"></span></div>
+    <div class="meal-row" th:if="${diet.snacks != null}"><span class="meal-name">Snacks</span><span th:text="${diet.snacks}"></span><span class="meal-kcal" th:text="${'≈' + diet.snacksKcal + ' kcal'}"></span></div>
+    <div class="meal-row meal-total"><span class="meal-name">Total / day</span><span></span><span class="meal-kcal" th:text="${'≈' + diet.calories + ' kcal'}"></span></div>
 </div>
 
 <!--
@@ -295,7 +296,25 @@
 </div>
 
 
-<th:block th:fragment="scripts"><script th:src="@{/js/dumbbell3d.js}" defer></script><script th:src="@{/js/app.js}" defer></script><script th:src="@{/js/polish.js}" defer></script><script th:src="@{/js/massive.js}" defer></script></th:block>
+
+<!-- Calories burned panel: stats from CalorieService.summary -->
+<div class="panel" th:fragment="caloriePanel(stats, currentDiet)">
+    <div class="panel-head"><h2>Calories Burned</h2><span class="hint">Estimate · MET formula</span></div>
+    <div class="stat-strip" style="margin-top:0">
+        <div class="stat-box"><div class="value"><span th:text="${stats['caloriesToday']}">0</span><small> kcal</small></div><div class="name">Burned Today</div></div>
+        <div class="stat-box"><div class="value"><span th:text="${stats['caloriesWeek']}">0</span><small> kcal</small></div><div class="name">Burned This Week</div></div>
+        <div class="stat-box"><div class="value"><span th:text="${stats['caloriesTotal']}">0</span><small> kcal</small></div><div class="name">Total Burned</div></div>
+        <div class="stat-box"><div class="value"><span th:text="${stats['calorieGoalPercent']}">0</span><small>%</small></div><div class="name">Weekly Goal <span th:text="${stats['calorieGoal']}"></span> kcal</div></div>
+    </div>
+    <div class="mini-track" style="margin:12px 0"><div class="mini-fill" th:style="'width:' + ${stats['calorieGoalPercent']} + '%'"></div></div>
+    <p class="subtitle">At this week's burn, approx <b><span th:text="${stats['projectedKgPerMonth']}"></span> kg/month</b>
+        weight-loss estimate (7700 kcal ≈ 1 kg). Estimate only — not a guarantee.</p>
+    <p class="subtitle" th:if="${currentDiet != null}">Food intake (diet plan): <b>≈<span th:text="${currentDiet.calories}"></span> kcal/day</b>
+        · Burned today: <b><span th:text="${stats['caloriesToday']}"></span> kcal</b>
+        · Balance today: <b><span th:text="${currentDiet.calories - stats['caloriesToday']}"></span> kcal</b> (intake − burn)</p>
+    <p style="color:#5C6F6A;font-size:12.5px">Estimate only (MET × weight × hours) — actual calories vary by person. Not medical advice.</p>
+</div>
+<th:block th:fragment="scripts"><script th:src="@{/js/dumbbell3d.js}" defer></script><script th:src="@{/js/app.js}" defer></script><script th:src="@{/js/polish.js}" defer></script><script th:src="@{/js/massive.js}" defer></script><script th:src="@{/js/calories.js}" defer></script></th:block>
 
 </body>
 </html>

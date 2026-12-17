@@ -618,6 +618,45 @@ public class AnalyticsService {
         return result;
     }
 
+    /** Top calorie burners this week (MET estimate) + average per member. */
+    public Map<String, Object> getCalorieAnalytics(LocalDate today) {
+        var rows = jdbc.query(
+            "SELECT m.id, m.name, w.activity, w.minutes, w.weight, w.workout_date " +
+            "FROM members m LEFT JOIN workouts w ON w.member_id = m.id ORDER BY m.name",
+            (rs, n) -> {
+                Map<String,Object> r = new LinkedHashMap<>();
+                r.put("id", rs.getLong("id")); r.put("name", rs.getString("name"));
+                r.put("activity", rs.getString("activity")); r.put("minutes", rs.getInt("minutes"));
+                r.put("weight", rs.getDouble("weight"));
+                Date d = rs.getDate("workout_date"); r.put("date", d == null ? null : d.toLocalDate());
+                return r;
+            });
+        Map<Long, Map<String,Object>> by = new LinkedHashMap<>();
+        for (var r : rows) {
+            var m = by.computeIfAbsent((Long) r.get("id"), id -> {
+                Map<String,Object> x = new LinkedHashMap<>();
+                x.put("name", r.get("name")); x.put("weekKcal", 0L); x.put("totalKcal", 0L); return x; });
+            if (r.get("date") != null) {
+                long k = CalorieService.estimateKcal((String) r.get("activity"),
+                        (Integer) r.get("minutes"), (Double) r.get("weight"));
+                m.put("totalKcal", (Long) m.get("totalKcal") + k);
+                LocalDate d = (LocalDate) r.get("date");
+                if (d.isAfter(today.minusDays(7)) && !d.isAfter(today))
+                    m.put("weekKcal", (Long) m.get("weekKcal") + k);
+            }
+        }
+        var list = new ArrayList<>(by.values());
+        list.forEach(m -> m.put("projectedKg",
+                CalorieService.projectedKgPerMonth((Long) m.get("weekKcal"))));
+        list.sort((a,b) -> Long.compare((Long) b.get("weekKcal"), (Long) a.get("weekKcal")));
+        long avg = list.isEmpty() ? 0 : Math.round(list.stream()
+                .mapToLong(m -> (Long) m.get("weekKcal")).average().orElse(0));
+        Map<String,Object> out = new LinkedHashMap<>();
+        out.put("topBurners", list.subList(0, Math.min(5, list.size())));
+        out.put("averageWeeklyKcal", avg);
+        return out;
+    }
+
     // ==================== COMMAND PALETTE SEARCH =======================
 
     /**

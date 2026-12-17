@@ -8,13 +8,13 @@
         <header th:replace="~{fragments/layout :: topbar('Workouts')}"></header>
         <div class="container">
             <div th:replace="~{fragments/layout :: messages}"></div>
-            <div th:replace="~{fragments/layout :: pageHero('Workouts · Chalk Up', 'Workouts', 'Log workouts and body weight, and see weekly activity at a glance.', '/images/gym-barbell.jpg', 'center 35%', '')}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Workouts · Chalk Up', 'Workouts', 'Log workouts and body weight. Calories burned are estimated per workout (MET × weight × hours).', '/images/gym-barbell.jpg', 'center 35%', '')}"></div>
 
             <div class="grid-main section-gap">
                 <div class="panel reveal">
                     <div class="panel-head">
                         <h2>Workout Minutes — Last 7 Days</h2>
-                        <span class="hint"><b th:text="${workoutMinutesThisWeek}"></b> minutes total</span>
+                        <span class="hint"><b th:text="${workoutMinutesThisWeek}"></b> minutes · <b th:text="${caloriesWeek}"></b> kcal burned this week (estimate)</span>
                     </div>
                     <div class="bar-chart" role="img" aria-label="Bar chart of workout minutes for the last seven days">
                         <div class="bar-col" th:each="bar : ${weeklyChart}">
@@ -65,7 +65,7 @@
                         <input type="number" name="minutes" min="1" placeholder="45" required></div>
                     <div class="form-group"><label>Weight (kg)</label>
                         <input type="number" name="weight" step="0.1" min="0.1" max="500" placeholder="70.5" required></div>
-                    <button type="submit" class="btn">Log Workout</button>
+                    <span class="kcal-estimate hint">Enter activity, minutes and weight to see calorie estimate</span><button type="submit" class="btn">Log Workout</button>
                 </form>
                 <p class="help" style="color:#5C6F6A;font-size:12.5px;margin-top:10px">
                     Date cannot be in the future. Minutes must be more than 0. Weight must be more than 0 and at most 500 kg.
@@ -82,14 +82,14 @@
             <div class="panel reveal" style="padding-top:8px">
                 <div class="table-wrap" th:if="${!workouts.isEmpty()}">
                     <table>
-                        <thead><tr><th>Member</th><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th></tr></thead>
+                        <thead><tr><th>Member</th><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th><th>Calories Burned</th></tr></thead>
                         <tbody>
                         <tr th:each="w : ${workouts}">
                             <td><a th:href="@{/members/{id}(id=${w.memberId})}" th:text="${w.memberName}" style="font-weight:700;color:inherit"></a></td>
                             <td th:text="${#temporals.format(w.workoutDate, 'd MMM yyyy')}"></td>
                             <td><span class="chip" th:text="${w.activity}"></span></td>
                             <td th:text="${w.minutes}"></td>
-                            <td><span th:text="${w.weight}"></span> kg</td>
+                            <td><span th:text="${w.weight}"></span> kg</td><td><span class="chip" th:text="${'≈' + w.caloriesBurned + ' kcal'}"></span></td>
                         </tr>
                         </tbody>
                     </table>

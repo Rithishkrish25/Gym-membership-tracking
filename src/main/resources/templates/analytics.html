@@ -312,6 +312,20 @@
                     </div>
                 </div>
             </div>
+
+            <div class="panel">
+                <div class="panel-head"><h2>Top Calorie Burners — This Week</h2>
+                    <span class="hint">Avg <b th:text="${calorieAnalytics['averageWeeklyKcal']}"></b> kcal/member · estimate</span></div>
+                <div class="list-rows">
+                    <div class="list-row" th:each="b : ${calorieAnalytics['topBurners']}">
+                        <div class="grow"><b th:text="${b['name']}"></b>
+                            <small><span th:text="${b['weekKcal']}"></span> kcal this week ·
+                                <span th:text="${b['totalKcal']}"></span> kcal total · ≈<span th:text="${b['projectedKg']}"></span> kg/month estimate</small></div>
+                        <span class="chip" th:text="${b['weekKcal'] + ' kcal'}"></span>
+                    </div>
+                </div>
+                <p class="analytics-note">Estimate only (MET × weight × hours) — actual calories vary. Not medical advice.</p>
+            </div>
         </div>
         <footer th:replace="~{fragments/layout :: footer}"></footer>
     </div>
