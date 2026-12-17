@@ -1,0 +1,92 @@
+/* Human-crafted layer (2026-12-16): removes AI-template tells.
+   Flat panels instead of gradients/glow, sentence-case section
+   headings, varied radii, natural photo colour, editorial offsets.
+   Loaded last; rollback = remove this file + its <link>. */
+
+/* --- Flat surfaces: no gradient cards, no glow --- */
+.card,.panel,.today-card,.program-card,.plan-card,.class-card,
+.equip-card,.df-card,.df-split-copy,.table-wrap,.insight-card,
+.stats-strip,.quick-tile,.coach-card,.trainer-card,.member-3d-card{
+  background:#0C1712!important;border:1px solid rgba(242,245,236,.09)!important;
+  border-radius:14px!important;box-shadow:none!important}
+.card.accent,.plan-card.popular{background:#0E1D15!important;
+  border-color:rgba(166,226,46,.45)!important}
+.btn,.btn-lime,.login-card .btn-lime{
+  background:#A6E22E!important;color:#0A1A0C!important;border:1px solid #A6E22E!important;
+  border-radius:10px!important;box-shadow:none!important;font-weight:700}
+.btn:hover,.btn-lime:hover{background:#B7E84A!important;box-shadow:none!important}
+.btn-outline{background:transparent!important;color:#F2F5EC!important;
+  border:1px solid rgba(242,245,236,.28)!important;box-shadow:none!important}
+.btn-outline:hover{border-color:rgba(242,245,236,.55)!important;background:rgba(242,245,236,.05)!important}
+.card .number,.insight-card .value,.grad-text,.lime-grad{
+  background:none!important;-webkit-background-clip:initial!important;
+  color:#F2F5EC!important}
+.bar-fill,.bar-fill.lime{background:#8FC94A!important}
+.mini-fill,.seat-fill{background:#8FC94A!important}
+.massive-rule,.lime-rule{background:#A6E22E!important;height:2px!important;width:44px!important}
+input:focus,select:focus,textarea:focus,.login-card input:focus{
+  box-shadow:0 0 0 2px rgba(166,226,46,.35)!important}
+
+/* --- Typography: sentence case for content, massive only hero --- */
+.panel-head h2,.panel h2,.section-head h2,.df-title,.coach-name,
+.class-card .c-name,.program-card .p-name,.today-card .t-big{
+  text-transform:none!important;letter-spacing:-.015em!important}
+.panel-head h2,.panel h2{font-size:21px!important;font-weight:750!important}
+.section-head h2{font-size:clamp(26px,2.6vw,34px)!important;font-weight:800!important}
+.eyebrow{color:#9DB8A4!important;letter-spacing:.14em!important;font-size:11px!important}
+.strip-title{font-size:clamp(38px,4.6vw,60px)!important;letter-spacing:-.02em!important}
+.hero h2{letter-spacing:-.02em!important}
+th{letter-spacing:.08em!important}
+
+/* --- Natural photos, captions --- */
+.page-strip img,.hero-bg-img,.login-bg-img{filter:saturate(.96) contrast(1.01)!important}
+.strip-caption{position:absolute;right:18px;bottom:14px;z-index:3;
+  font-size:11.5px;color:rgba(242,245,236,.82);background:rgba(5,13,10,.55);
+  padding:4px 10px;border-radius:6px;letter-spacing:.02em}
+.film-grain{display:none!important}
+
+/* --- Editorial asymmetry (desktop only, subtle) --- */
+@media(min-width:1101px){
+  .today-grid .today-card:nth-child(2){margin-top:18px}
+  .program-grid .program-card:nth-child(2){margin-top:14px}
+  .quick-tiles .quick-tile:nth-child(odd){margin-top:10px}
+  .section-head{max-width:920px}
+  .stats-strip{border-radius:14px!important}
+  .strip-stat{text-align:left!important;padding-left:22px!important}
+}
+/* Notice board (replaces slogan feature cards) */
+.notice-board{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin:22px 0}
+.notice-main{background:#0C1712;border:1px solid rgba(242,245,236,.09);
+  border-radius:14px;padding:26px 28px}
+.notice-main h3{font-size:24px;font-weight:800;letter-spacing:-.015em;margin:6px 0 10px;color:#F2F5EC}
+.notice-main p{color:#B9C9B4;line-height:1.65;font-size:14.5px;max-width:56ch}
+.notice-list{background:#0A140F;border:1px solid rgba(242,245,236,.09);
+  border-radius:14px;padding:20px 22px}
+.notice-list h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;
+  color:#9DB8A4;margin:0 0 12px}
+.notice-list ul{list-style:none;margin:0;padding:0}
+.notice-list li{padding:9px 0;border-top:1px solid rgba(242,245,236,.07);
+  color:#DCE8D8;font-size:14px;line-height:1.5}
+.notice-list li:first-child{border-top:none;padding-top:0}
+.notice-list b{color:#fff}
+.notice-list .when{color:#8FA892;font-size:12.5px}
+@media(max-width:900px){.notice-board{grid-template-columns:1fr}}
+
+/* --- Footer micro-detail --- */
+.app-footer{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;
+  padding:18px 4px 8px;margin-top:26px;border-top:1px solid rgba(242,245,236,.08);
+  color:#7E957F;font-size:12.5px}
+.app-footer b{color:#B9C9B4;font-weight:650}
+
+/* Login: specific copy, calmer */
+.login-display{font-size:clamp(40px,5.4vw,72px)!important;line-height:1.04!important}
+.login-card{border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important}
+.hero-stat,.glass-chip{background:rgba(7,17,13,.72)!important;backdrop-filter:none!important;
+  border:1px solid rgba(242,245,236,.14)!important;border-radius:12px!important}
+@media print{.app-footer{display:none}}
+.today-card .t-big{color:#F2F5EC!important}
+.today-card .t-sub{color:#B9C9B4!important}
+.today-card .t-sub b{color:#A6E22E!important}
+.cred-chip{background:#0E1D15!important;color:#DCE8D8!important;border:1px solid rgba(242,245,236,.14)!important}
+.cred-chip b{color:#A6E22E!important}
+.quick-tile .q-title{color:#F2F5EC!important}

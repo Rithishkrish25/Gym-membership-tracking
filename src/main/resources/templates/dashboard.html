@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Dashboard')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
+            <!-- Cinematic hero: gym photo banner with mouse/scroll
+                 parallax, deep-teal gradient, film grain, live clock,
+                 trainer stars and count-up KPIs in glass chips -->
+            <div class="hero reveal">
+                <img class="hero-bg-img" data-parallax-img th:src="@{/images/gym-dashboard.jpg}"
+                     style="object-position:center 58%" alt="" aria-hidden="true">
+                <div class="hero-shade" aria-hidden="true"></div>
+                <div class="film-grain" aria-hidden="true"></div>
+                <div th:replace="~{fragments/layout :: dumbbell('db-hero')}"></div>
+                <div class="hero-copy">
+                    <div class="eyebrow eyebrow-light">Dashboard · Open 5 AM – 10 PM</div>
+                    <h2>Welcome back, <span th:text="${currentUser}">Admin</span></h2>
+                    <div class="hero-date" th:text="${#temporals.format(today, 'EEEE, d MMMM yyyy')}">Today</div>
+                    <div class="hero-clock"><span class="pulse-dot"></span><span data-clock>--:--:--</span><span>live</span></div>
+                    <div class="hero-stars" th:attr="aria-label=${'Trainer rating ' + averageRating + ' out of 5'}">
+                        <span th:each="i : ${#numbers.sequence(1,5)}"
+                              th:classappend="${i <= ratingStarsFilled} ? 'filled'"
+                              th:text="'★'"></span>
+                        <span style="letter-spacing:0;font-size:13px;color:rgba(247,243,232,.8);font-weight:700"
+                              th:text="${averageRating + ' trainer rating'}"></span>
+                    </div>
+                    <div class="row-actions" style="margin-top:16px">
+                        <a class="btn btn-lime magnetic" th:if="${isAdmin}" th:href="@{/members/new}">+ Register Member</a>
+                        <a class="btn btn-outline magnetic" th:href="@{/attendance}">Bulk Check-In</a>
+                        <a class="btn btn-outline magnetic" th:href="@{/analytics}">View Analytics</a>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat tilt">
+                        <div class="value" th:attr="data-count=${memberCount}" th:text="${memberCount}">0</div>
+                        <div class="name">Members</div>
+                    </div>
+                    <div class="hero-stat tilt">
+                        <div class="value"><span class="lime" th:attr="data-count=${activeCount}" th:text="${activeCount}">0</span></div>
+                        <div class="name">Active</div>
+                    </div>
+                    <div class="hero-stat tilt">
+                        <div class="value" th:attr="data-count=${attendanceToday}" th:text="${attendanceToday}">0</div>
+                        <div class="name">Check-ins Today</div>
+                    </div>
+                    <div class="hero-stat tilt">
+                        <div class="value"><span th:attr="data-count=${averageRating}" th:text="${averageRating}">0.0</span><span class="lime"> ★</span></div>
+                        <div class="name">Trainer Rating</div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Massive: stats strip + today at the gym + quick tiles -->
+            <div class="stats-strip" aria-label="Gym numbers">
+                <div class="strip-stat"><div class="n"><span data-massive-count="" th:attr="data-massive-count=${memberCount}" th:text="${memberCount}">0</span></div><div class="l">Total Members</div></div>
+                <div class="strip-stat"><div class="n"><span class="lime" data-massive-count="" th:attr="data-massive-count=${activeCount}" th:text="${activeCount}">0</span></div><div class="l">Active Members</div></div>
+                <div class="strip-stat"><div class="n"><span data-massive-count="" th:attr="data-massive-count=${attendanceToday}" th:text="${attendanceToday}">0</span></div><div class="l">Check-ins Today</div></div>
+                <div class="strip-stat"><div class="n"><span data-massive-count="" th:attr="data-massive-count=${classCount}" th:text="${classCount}">0</span></div><div class="l">Weekly Classes</div></div>
+            </div>
+
+
+            <!-- Front-desk notice board: real operational updates -->
+            <section class="notice-board" aria-label="Gym notice board">
+                <div class="notice-main">
+                    <div class="eyebrow">Front desk notes</div>
+                    <h3>What needs attention today</h3>
+                    <p th:if="${expiringSoonCount > 0}"><span th:text="${expiringSoonCount}">2</span> memberships expire within 7 days — a reminder call today keeps those members training. The floor is open 5 AM – 10 PM; group classes run on the weekly timetable.</p>
+                    <p th:if="${expiringSoonCount == 0}">No memberships expire this week. Renewals are up to date. The floor is open 5 AM – 10 PM; group classes run on the weekly timetable.</p>
+                    <a class="btn btn-outline" th:href="@{/renewals}">Open renewals</a>
+                </div>
+                <div class="notice-list">
+                    <h4>Latest updates</h4>
+                    <ul>
+                        <li th:each="a : ${todayCheckIns}"><b th:text="${a.memberName + ' checked in'}">Member checked in</b> <span class="when">today</span></li>
+                        <li th:if="${todayCheckIns.isEmpty()}"><b>No check-ins yet today</b></li>
+                        <li th:each="m : ${expiringThisWeek}"><b th:text="${m.name + ' — renewal due'}">Member — renewal due</b>
+                            <span class="when" th:text="${#temporals.format(m.validUntil, 'd MMM yyyy')}">date</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <div class="section-head">
+                <div><div class="eyebrow">Today</div><h2>At the gym today</h2><div class="massive-rule"></div></div>
+                <a class="btn btn-outline" th:href="@{/classes}">Full Schedule →</a>
+            </div>
+            <div class="today-grid">
+                <div class="today-card">
+                    <div class="t-label">Classes Today</div>
+                    <div class="t-big" th:if="${!todayClasses.isEmpty()}" th:text="${todayClasses[0].name}">Class</div>
+                    <div class="t-big" th:if="${todayClasses.isEmpty()}">Rest Day</div>
+                    <div class="t-sub" th:if="${!todayClasses.isEmpty()}">
+                        <b th:text="${todayClasses[0].startTime}"></b> with
+                        <b th:text="${todayClasses[0].trainer}"></b> ·
+                        <b th:text="${todayClasses[0].seatsLeft}"></b> seats left
+                        <span th:if="${todayClasses.size() > 1}" th:text="${' · +' + (todayClasses.size()-1) + ' more today'}"></span>
+                    </div>
+                    <div class="t-sub" th:if="${todayClasses.isEmpty()}">No group class today. The floor is open for training.</div>
+                </div>
+                <div class="today-card">
+                    <div class="t-label">Checked In Today</div>
+                    <div class="t-big"><span data-massive-count="" th:attr="data-massive-count=${attendanceToday}" th:text="${attendanceToday}">0</span> visits</div>
+                    <div class="t-sub"><b th:text="${attendanceThisMonth}">0</b> visits this month so far.</div>
+                </div>
+                <div class="today-card">
+                    <div class="t-label">Expiring This Week</div>
+                    <div class="t-big"><span data-massive-count="" th:attr="data-massive-count=${expiringSoonCount}" th:text="${expiringSoonCount}">0</span> members</div>
+                    <div class="t-sub">Remind them to <b>renew soon</b> to keep training.</div>
+                </div>
+            </div>
+
+            <div class="quick-tiles" aria-label="Quick actions">
+                <a class="quick-tile" th:if="${isAdmin}" th:href="@{/members/new}"><span class="q-label">Members</span><span class="q-title">Register Member</span><span class="q-arrow">→</span></a>
+                <a class="quick-tile" th:href="@{/attendance}"><span class="q-label">At the Door</span><span class="q-title">Check In</span><span class="q-arrow">→</span></a>
+                <a class="quick-tile" th:href="@{/classes}"><span class="q-label">Weekly timetable</span><span class="q-title">Book a Class</span><span class="q-arrow">→</span></a>
+                <a class="quick-tile" th:href="@{/analytics}"><span class="q-label">Insights</span><span class="q-title">View Analytics</span><span class="q-arrow">→</span></a>
+            </div>
+
+            <div class="section-head">
+                <div><div class="eyebrow">Weekly timetable</div><h2>Group classes this week</h2><div class="massive-rule"></div></div>
+                <a class="btn btn-outline" th:href="@{/plans}">Membership Plans →</a>
+            </div>
+            <div class="program-grid">
+                <div class="program-card" th:each="c : ${programClasses}">
+                    <div class="p-day" th:text="${c.dayLabel + ' · ' + c.startTime}">Monday</div>
+                    <div class="p-name" th:text="${c.name}">Yoga</div>
+                    <div class="p-meta">with <b th:text="${c.trainer}"></b> · next
+                        <b th:text="${#temporals.format(c.nextDate, 'EEE, d MMM')}"></b></div>
+                    <div class="p-seats"><span class="badge" th:classappend="${c.full} ? 'badge-expired' : 'badge-active'"
+                        th:text="${c.full} ? 'FULL' : ${c.seatsLeft + ' seats left'}"></span></div>
+                </div>
+            </div>
+
+            <!-- Key numbers with context -->
+            <div class="cards">
+                <div class="card accent tilt">
+                    <div class="label">Total Members</div>
+                    <div class="number" th:attr="data-count=${memberCount}" th:text="${memberCount}">0</div>
+                    <div class="context"><b th:text="${activeCount}">0</b> active right now</div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Active Members</div>
+                    <div class="number" th:attr="data-count=${activeCount}" th:text="${activeCount}">0</div>
+                    <div class="context"><b th:text="${activePercent + '%'}">0%</b> of all members</div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Expiring This Week</div>
+                    <div class="number" th:attr="data-count=${expiringSoonCount}" th:text="${expiringSoonCount}">0</div>
+                    <div class="context">Remind them to <b>renew soon</b></div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Check-ins Today</div>
+                    <div class="number" th:attr="data-count=${attendanceToday}" th:text="${attendanceToday}">0</div>
+                    <div class="context"><b th:text="${attendanceThisMonth}">0</b> visits this month</div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Expired Members</div>
+                    <div class="number" th:attr="data-count=${expiredCount}" th:text="${expiredCount}">0</div>
+                    <div class="context">Cannot check in until renewed</div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Workout Minutes</div>
+                    <div class="number"><span th:attr="data-count=${workoutMinutesThisWeek}" th:text="${workoutMinutesThisWeek}">0</span><small> min</small></div>
+                    <div class="context">Logged in the <b>last 7 days</b></div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Membership Plans</div>
+                    <div class="number" th:attr="data-count=${planCount}" th:text="${planCount}">0</div>
+                    <div class="context"><b th:text="${renewalCount}">0</b> renewals recorded</div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Workouts Logged</div>
+                    <div class="number" th:attr="data-count=${workoutCount}" th:text="${workoutCount}">0</div>
+                    <div class="context">With body-weight tracking</div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Trainer Rating</div>
+                    <div class="number"><span th:attr="data-count=${averageRating}" th:text="${averageRating}">0.0</span><small> ★</small></div>
+                    <div class="context">Average of <b th:text="${ratingCount}">0</b> member ratings</div>
+                </div>
+                <div class="card tilt">
+                    <div class="label">Diet Plans</div>
+                    <div class="number" th:attr="data-count=${dietPlanCount}" th:text="${dietPlanCount}">0</div>
+                    <div class="context">Assign from the <b>Diet Plans</b> page</div>
+                </div>
+            </div>
+
+            <!-- Attendance trend + membership status -->
+            <div class="grid-main section-gap reveal" style="animation-delay:.1s">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Attendance — Last 6 Months</h2>
+                        <span class="hint">Check-ins per month</span>
+                    </div>
+                    <div class="bar-chart" role="img" aria-label="Bar chart of monthly attendance">
+                        <div class="bar-col" th:each="bar : ${attendanceChart}">
+                            <div class="bar-value" th:text="${bar['value']}">0</div>
+                            <div class="bar-track">
+                                <div class="bar-fill" th:style="'height:' + ${bar['percent']} + '%'"></div>
+                            </div>
+                            <div class="bar-label" th:text="${bar['label']}">Jan</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h2>Membership Status</h2></div>
+                    <div class="donut-wrap">
+                        <svg width="132" height="132" viewBox="0 0 100 100" role="img" aria-label="Active versus expired members donut chart">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#F3C6C0" stroke-width="13"/>
+                            <circle class="donut-arc" cx="50" cy="50" r="40" fill="none" stroke="#0E7C6B" stroke-width="13"
+                                    stroke-linecap="round" th:attr="stroke-dasharray=${donutDash}"
+                                    th:style="'--arc:' + ${#strings.substringBefore(donutDash, ' ')}"
+                                    transform="rotate(-90 50 50)"/>
+                            <text x="50" y="48" text-anchor="middle" font-size="19" font-weight="800" fill="#17302C"
+                                  th:text="${activePercent + '%'}">0%</text>
+                            <text x="50" y="63" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5C6F6A">ACTIVE</text>
+                        </svg>
+                        <div class="donut-legend">
+                            <div><span class="legend-dot" style="background:#0E7C6B"></span>Active — <span th:text="${activeCount}">0</span> members</div>
+                            <div><span class="legend-dot" style="background:#F3C6C0"></span>Expired — <span th:text="${expiredCount}">0</span> members</div>
+                            <div><span class="legend-dot" style="background:#EBD9A8"></span>Expiring soon — <span th:text="${expiringSoonCount}">0</span> members</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent activity feed + live insights -->
+            <div class="grid-main section-gap reveal" style="animation-delay:.12s">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Recent Activity</h2>
+                        <span class="hint">Renewals · check-ins · workouts · ratings</span>
+                    </div>
+                    <div class="activity-feed" th:if="${!activityFeed.isEmpty()}">
+                        <div class="activity-row" th:each="event : ${activityFeed}">
+                            <span class="activity-icon" th:classappend="${event['type']}">
+                                <svg th:if="${event['type'] == 'renewal'}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v5h-5"/></svg>
+                                <svg th:if="${event['type'] == 'checkin'}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>
+                                <svg th:if="${event['type'] == 'workout'}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4.5l2.5-6.5 4.5 12 2.5-5.5h5"/></svg>
+                                <svg th:if="${event['type'] == 'rating'}" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></svg>
+                            </span>
+                            <div class="grow">
+                                <b><a th:href="@{/members/{id}(id=${event['memberId']})}" th:text="${event['title']}"></a></b>
+                                <small th:text="${event['detail']}"></small>
+                            </div>
+                            <span class="activity-time" th:text="${event['relativeTime']}"></span>
+                        </div>
+                    </div>
+                    <div class="empty" th:if="${activityFeed.isEmpty()}">
+                        <div class="empty-title">No activity yet</div>
+                        Renewals, check-ins, workouts and ratings will appear here.
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h2>Live Insights</h2><a class="hint" th:href="@{/analytics}">Full analytics</a></div>
+                    <div class="mini-bars">
+                        <div class="mini-bar-row">
+                            <span class="name">Retention</span>
+                            <div class="mini-track"><div class="mini-fill" th:style="'width:' + ${insights['retentionPercent']} + '%'"></div></div>
+                            <span class="value" th:text="${insights['retentionPercent'] + '%'}"></span>
+                        </div>
+                        <div class="list-rows" style="margin-top:6px">
+                            <div class="list-row">
+                                <div class="grow"><b th:text="${insights['busiestDay']}">—</b><small>Busiest check-in day</small></div>
+                                <span class="chip" th:text="${insights['busiestDayCount'] + ' visits'}"></span>
+                            </div>
+                            <div class="list-row">
+                                <div class="grow"><b th:text="${insights['mostPopularPlan']}">—</b><small>Most popular plan</small></div>
+                                <span class="chip" th:text="${insights['mostPopularPlanPercent'] + '% of renewals'}"></span>
+                            </div>
+                            <div class="list-row">
+                                <div class="grow"><b>₹<span th:text="${#numbers.formatInteger(insights['renewalValueThisMonth'], 1, 'COMMA')}"></span></b><small>Renewal value this month</small></div>
+                                <span class="chip" th:text="${insights['expiringIn7Days'] + ' expiring'}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expiring this week (stand-out feature) -->
+            <div class="panel reveal" style="animation-delay:.15s">
+                <div class="panel-head">
+                    <h2>Members Expiring This Week</h2>
+                    <a class="btn btn-outline btn-small" th:href="@{/members(filter='expiring')}">View all expiring</a>
+                </div>
+                <p class="subtitle">Remind these members to renew before their membership ends.</p>
+                <div class="table-wrap" th:if="${!expiringThisWeek.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Member</th><th>Valid Until</th><th>Time Left</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${expiringThisWeek}">
+                            <td>
+                                <div class="member-cell">
+                                    <span class="avatar" th:classappend="${m.avatarClass}" th:text="${m.initials}">AK</span>
+                                    <div class="who">
+                                        <a th:href="@{/members/{id}(id=${m.id})}" th:text="${m.name}"></a>
+                                        <small th:text="${m.email}"></small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${#temporals.format(m.validUntil, 'd MMM yyyy')}"></td>
+                            <td><span class="chip chip-warning" th:text="${m.daysLeftLabel}"></span></td>
+                            <td><span class="badge" th:classappend="${m.badgeClass}" th:text="${m.badgeLabel}"></span></td>
+                            <td><a class="btn btn-small" th:if="${isAdmin}" th:href="@{/renewals(memberId=${m.id})}">Renew</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${expiringThisWeek.isEmpty()}">
+                    <div class="empty-title">All clear</div>
+                    No memberships expire in the next 7 days.
+                </div>
+            </div>
+
+            <!-- Today, recent workouts, plan popularity -->
+            <div class="grid-3 reveal" style="animation-delay:.2s">
+                <div class="panel">
+                    <div class="panel-head"><h2>Checked In Today</h2><span class="hint" th:text="${attendanceToday + ' visits'}"></span></div>
+                    <div class="list-rows" th:if="${!todayCheckIns.isEmpty()}">
+                        <div class="list-row" th:each="a : ${todayCheckIns}">
+                            <span class="avatar" th:text="${#strings.substring(a.memberName,0,1)}">A</span>
+                            <div class="grow">
+                                <b><a th:href="@{/members/{id}(id=${a.memberId})}" th:text="${a.memberName}" style="color:inherit"></a></b>
+                                <small>Checked in today</small>
+                            </div>
+                            <span class="badge badge-active">IN</span>
+                        </div>
+                    </div>
+                    <div class="empty" th:if="${todayCheckIns.isEmpty()}">
+                        <div class="empty-title">No check-ins yet</div>
+                        Members who check in today will appear here.
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h2>Recent Workouts</h2><a class="hint" th:href="@{/workouts}">View all</a></div>
+                    <div class="list-rows" th:if="${!recentWorkouts.isEmpty()}">
+                        <div class="list-row" th:each="w : ${recentWorkouts}">
+                            <div class="grow">
+                                <b th:text="${w.activity}"></b>
+                                <small><span th:text="${w.memberName}"></span> · <span th:text="${#temporals.format(w.workoutDate, 'd MMM')}"></span></small>
+                            </div>
+                            <span class="chip" th:text="${w.minutes + ' min'}"></span>
+                        </div>
+                    </div>
+                    <div class="empty" th:if="${recentWorkouts.isEmpty()}">
+                        <div class="empty-title">No workouts yet</div>
+                        Logged workouts will appear here.
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h2>Plan Popularity</h2><span class="hint">By renewals</span></div>
+                    <div class="mini-bars">
+                        <div class="mini-bar-row" th:each="bar : ${planPopularity}">
+                            <span class="name" th:text="${bar['label']}"></span>
+                            <div class="mini-track"><div class="mini-fill" th:style="'width:' + ${bar['percent']} + '%'"></div></div>
+                            <span class="value" th:text="${bar['value']}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

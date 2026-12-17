@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Members')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('members')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Members')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Members · Equipment register', 'Members', 'All registered gym members and their membership status.', '/images/gym-members.jpg', 'center 45%', '')}"></div>
+            <div class="page-head page-actions">
+                <div class="row-actions">
+                    <a class="btn btn-outline" th:href="@{/members/export.csv}">↓ Export CSV</a>
+                    <a class="btn" th:if="${isAdmin}" th:href="@{/members/new}">+ Register Member</a>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <nav class="tabs" aria-label="Filter members by status">
+                    <a th:href="@{/members(search=${search}, filter='all')}"
+                       th:classappend="${filter == 'all'} ? 'active'">All<span class="count" th:text="${allCount}"></span></a>
+                    <a th:href="@{/members(search=${search}, filter='active')}"
+                       th:classappend="${filter == 'active'} ? 'active'">Active<span class="count" th:text="${activeCount}"></span></a>
+                    <a th:href="@{/members(search=${search}, filter='expired')}"
+                       th:classappend="${filter == 'expired'} ? 'active'">Expired<span class="count" th:text="${expiredCount}"></span></a>
+                    <a th:href="@{/members(search=${search}, filter='expiring')}"
+                       th:classappend="${filter == 'expiring'} ? 'active'">Expiring Soon<span class="count" th:text="${expiringCount}"></span></a>
+                </nav>
+                <form class="search-form" th:action="@{/members}" method="get">
+                    <input type="hidden" name="filter" th:value="${filter}">
+                    <input type="search" name="search" placeholder="Search by name or email" th:value="${search}" id="memberSearch">
+                    <button type="submit" class="btn btn-outline">Search</button>
+                </form>
+            </div>
+
+            <div class="panel reveal" style="padding-top:8px">
+                <div class="table-wrap" th:if="${!members.isEmpty()}">
+                    <table id="membersTable">
+                        <thead><tr><th>Member</th><th>Valid Until</th><th>Time Left</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${members}" th:attr="data-search=${#strings.toLowerCase(m.name + ' ' + m.email)}">
+                            <td>
+                                <div class="member-cell">
+                                    <span class="avatar" th:classappend="${m.avatarClass}" th:text="${m.initials}">AK</span>
+                                    <div class="who">
+                                        <a th:href="@{/members/{id}(id=${m.id})}" th:text="${m.name}"></a>
+                                        <small th:text="${m.email}"></small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${m.validUntil != null ? #temporals.format(m.validUntil, 'd MMM yyyy') : 'Not activated'}"></td>
+                            <td>
+                                <span class="chip" th:if="${m.active and m.daysLeft > 7}" th:text="${m.daysLeftLabel}"></span>
+                                <span class="chip chip-warning" th:if="${m.active and m.daysLeft <= 7}" th:text="${m.daysLeftLabel}"></span>
+                                <span class="chip chip-danger" th:if="${!m.active}" th:text="${m.daysLeftLabel}"></span>
+                            </td>
+                            <td><span class="badge" th:classappend="${m.badgeClass}" th:text="${m.badgeLabel}"></span></td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="btn btn-small btn-outline" th:href="@{/members/{id}(id=${m.id})}">View</a>
+                                    <a class="btn btn-small btn-outline" th:if="${isAdmin}" th:href="@{/renewals(memberId=${m.id})}">Renew</a>
+                                    <form th:action="@{/members/{id}/checkin(id=${m.id})}" method="post" style="display:inline">
+                                        <button type="submit" class="btn btn-small">Check In</button>
+                                    </form>
+                                    <a class="btn btn-small btn-ghost" th:if="${isAdmin}" th:href="@{/members/{id}/edit(id=${m.id})}">Edit</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${members.isEmpty()}">
+                    <div class="empty-title">No members found</div>
+                    Try a different search or filter, or register a new member.
+                </div>
+                <div class="empty" id="liveEmpty" style="display:none">
+                    <div class="empty-title">No matching members</div>
+                    No member matches your search text.
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script>
+    // Live search: filter the rows already on the page as you type.
+    (function () {
+        var input = document.getElementById('memberSearch');
+        var table = document.getElementById('membersTable');
+        if (!input || !table) return;
+        var rows = table.querySelectorAll('tbody tr');
+        var empty = document.getElementById('liveEmpty');
+        input.addEventListener('input', function () {
+            var text = input.value.trim().toLowerCase();
+            var visible = 0;
+            rows.forEach(function (row) {
+                var show = row.getAttribute('data-search').indexOf(text) !== -1;
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
+            table.style.display = visible === 0 ? 'none' : '';
+        });
+    })();
+</script>
+</body>
+</html>

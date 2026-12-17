@@ -1,0 +1,433 @@
+/* =====================================================================
+   DARK CINEMATIC theme — team verdict round (2026-12-16).
+   Reference: dark gym websites (near-black floor, one lime accent,
+   huge white+lime type). Adapted, not copied: deep charcoal-green
+   base, ivory text, ONE lime accent, hairline borders. Loaded LAST
+   so it overrides the light ivory layers; delete this file + its
+   <link> to roll back. Print views stay light (see @media print).
+   ===================================================================== */
+:root{
+    --sidebar:#050D0A;
+    --sidebar-text:#F2F5EC;
+    --ivory:#07110D;
+    --glass:rgba(16,32,25,.82);
+    --surface:#0E1F18;
+    --surface-soft:#12271E;
+    --ink:#F2F5EC;
+    --muted:#A9BBA9;
+    --accent:#9BD354;
+    --accent-dark:#B9E986;
+    --accent-soft:rgba(166,226,46,.14);
+    --lime:#A6E22E;
+    --lime-dark:#B9E986;
+    --border:rgba(242,245,236,.10);
+    --border-strong:rgba(242,245,236,.20);
+    --danger:#FF9A8A;
+    --danger-soft:rgba(255,110,90,.14);
+    --warning:#FFC96B;
+    --warning-soft:rgba(255,190,80,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.42);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.5),0 24px 48px rgba(0,0,0,.55);
+    --dark-base:#07110D;
+    --dark-panel:#0E1F18;
+    --dark-panel-2:#12271E;
+    --dark-line:rgba(242,245,236,.10);
+}
+body{background:var(--dark-base);color:var(--ink)}
+body::before{background:
+    radial-gradient(42vmax 30vmax at 88% -6%,rgba(166,226,46,.05),transparent 62%),
+    radial-gradient(38vmax 28vmax at -6% 88%,rgba(20,90,70,.22),transparent 62%)}
+body::after{background:radial-gradient(30vmax 22vmax at 55% 110%,rgba(166,226,46,.06),transparent 62%)}
+a{color:var(--lime)}
+:focus-visible{outline:3px solid rgba(166,226,46,.55);outline-offset:2px}
+.grad-text{background:linear-gradient(92deg,#fff 5%,var(--lime) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+::selection{background:rgba(166,226,46,.35);color:#fff}
+
+/* ---------- Sidebar: deeper black-green, lime active ---------- */
+.sidebar{background:
+    radial-gradient(340px 240px at 18% -4%,rgba(166,226,46,.06),transparent 65%),
+    linear-gradient(180deg,#07130E,#040B08);
+    border-right:1px solid var(--dark-line);color:var(--sidebar-text)}
+.side-nav a{color:#C9D6C6}
+.side-nav a:hover{background:rgba(242,245,236,.06);color:#fff}
+.side-nav a.active{background:rgba(166,226,46,.14);color:#fff;box-shadow:inset 3px 0 0 var(--lime)}
+.side-nav a.active svg,.side-nav a.active .nav-ico{color:var(--lime)}
+.brand-name{color:#fff}
+.brand-sub{color:#8FA892}
+.sidebar .avatar{background:linear-gradient(145deg,#1C3A2C,#0E241B);color:var(--lime);border:1px solid rgba(166,226,46,.35)}
+.logout-btn{background:rgba(242,245,236,.05);color:#E7EFE2;border:1px solid var(--border-strong)}
+.logout-btn:hover{background:rgba(166,226,46,.14);color:#fff;border-color:rgba(166,226,46,.45)}
+.demo-badge,.sync-chip{background:rgba(166,226,46,.12);color:var(--lime);border:1px solid rgba(166,226,46,.35)}
+.role-chip{background:rgba(166,226,46,.16);color:var(--lime)}
+
+/* ---------- Topbar / search / bell / palette ---------- */
+.topbar{background:rgba(7,17,13,.72);border-bottom:1px solid var(--dark-line);color:var(--ink)}
+.topbar h1{color:#fff}
+.global-search input{background:rgba(242,245,236,.06);border-color:var(--border-strong);color:var(--ink)}
+.global-search input::placeholder{color:#7E927F}
+.bell-btn{background:rgba(242,245,236,.06);color:var(--ink);border:1px solid var(--border-strong)}
+.bell-panel{background:rgba(12,26,20,.97);border:1px solid var(--border-strong);color:var(--ink);box-shadow:var(--shadow-lift)}
+.bell-row:hover{background:rgba(242,245,236,.06)}
+.palette-overlay{background:rgba(2,6,4,.72)}
+.palette-card{background:#0C1D16;border:1px solid var(--border-strong);color:var(--ink);box-shadow:var(--shadow-lift)}
+.palette-search input{background:rgba(242,245,236,.06);border-color:var(--border-strong);color:var(--ink)}
+.palette-item{color:var(--ink)}
+.palette-item:hover,.palette-item.sel{background:rgba(166,226,46,.12)}
+.kbd-hint{background:rgba(242,245,236,.08);border-color:var(--border-strong);color:var(--muted)}
+
+/* ---------- Cards / panels ---------- */
+.card,.panel,.insight-card,.today-card,.quick-tile,.program-card,.plan-card,
+.class-card,.diet-card,.equip-card,.equipment-card,.coach-card,.stat-box,
+.form-card,.showcase-card,.denied-card,.empty{
+    background:linear-gradient(160deg,var(--dark-panel-2),var(--dark-panel));
+    border:1px solid var(--dark-line);color:var(--ink);box-shadow:var(--shadow)}
+.card:hover,.today-card:hover,.quick-tile:hover,.program-card:hover,
+.plan-card:hover,.class-card:hover,.diet-card:hover,.equip-card:hover{
+    border-color:rgba(242,245,236,.22);box-shadow:var(--shadow-lift)}
+.card .number,.insight-card .value{background:linear-gradient(92deg,#fff 10%,var(--lime) 95%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+.card .context b,.insight-card .context b{color:var(--lime)}
+.card.accent{background:linear-gradient(145deg,#12211A,#0A1510);border-color:rgba(166,226,46,.28);color:#fff}
+.card.accent .label,.card.accent .context{color:#C9D6C6}
+.eyebrow{color:var(--lime)}
+.section-head h2,.panel h2,.panel h3{color:#fff}
+.massive-rule,.lime-rule{background:linear-gradient(90deg,var(--lime),transparent)}
+.hint,.subtitle,.help,.analytics-note,.disclaimer{color:var(--muted)}
+
+/* ---------- Hero / page headers: darker shade, lime accent word ---------- */
+.hero-shade,.page-hero-shade,.strip-shade,.member-card-shade,.card-thumb-shade{
+    background:linear-gradient(100deg,rgba(4,10,7,.92) 8%,rgba(4,10,7,.62) 52%,rgba(4,10,7,.28) 100%)}
+.hero-copy h1,.page-hero-title{color:#fff}
+.hero-copy .lime,.page-hero-title .lime,.login-display .lime{color:var(--lime)}
+.hero-stat{background:rgba(8,20,14,.66);border:1px solid rgba(242,245,236,.16);color:#fff}
+.hero-stat .value{color:#fff}
+.hero-stat .name{color:#B9C9B6}
+.stats-strip{background:linear-gradient(120deg,#0C1712,#070F0C);border:1px solid var(--dark-line)}
+.strip-stat .n{color:#fff}
+.strip-stat .n .lime,.strip-stat .lime{color:var(--lime)}
+.strip-stat .l{color:#9DB29B}
+
+/* ---------- Login: dark glass, lime CTA ---------- */
+.login-card{background:rgba(9,22,16,.78);border:1px solid rgba(242,245,236,.16);
+    color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.login-card h2,.login-exact-title{color:#fff}
+.login-lede,.login-desc,.login-foot{color:#C9D6C6}
+.login-shade{background:linear-gradient(100deg,rgba(3,8,5,.93) 6%,rgba(3,8,5,.66) 50%,rgba(3,8,5,.34) 100%)}
+.login-stat{background:rgba(8,20,14,.7);border:1px solid rgba(242,245,236,.16)}
+.login-stat .n{color:var(--lime)}
+.login-stat .l{color:#B9C9B6}
+.login-badge{background:rgba(166,226,46,.14);color:var(--lime);border:1px solid rgba(166,226,46,.4)}
+.demo-chip{background:rgba(242,245,236,.07);border:1px solid var(--border-strong);color:var(--ink)}
+.demo-chip:hover{border-color:rgba(166,226,46,.5);background:rgba(166,226,46,.1)}
+
+/* ---------- Buttons ---------- */
+.btn{background:linear-gradient(145deg,#B9E986,var(--lime) 60%,#8FC94A);
+    border-color:var(--lime);color:#0A1A0C;font-weight:800;
+    box-shadow:0 10px 26px rgba(166,226,46,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn:hover{background:linear-gradient(145deg,#C9F29B,#A6E22E);border-color:#C9F29B;
+    box-shadow:0 16px 34px rgba(166,226,46,.3)}
+.btn-lime{background:linear-gradient(145deg,#C9F29B,var(--lime) 60%,#8FC94A);color:#0A1A0C}
+.btn-outline{background:rgba(242,245,236,.05);color:#EAF2E4;border:1.5px solid var(--border-strong);box-shadow:none}
+.btn-outline:hover{background:rgba(166,226,46,.12);border-color:rgba(166,226,46,.55);color:#fff}
+.btn-ghost{color:var(--lime)}
+.btn-ghost:hover{background:rgba(166,226,46,.1)}
+.btn-hero-outline{background:rgba(4,10,7,.4);color:#fff;border-color:rgba(242,245,236,.5)}
+
+/* ---------- Tables ---------- */
+.table-wrap{background:linear-gradient(160deg,var(--dark-panel-2),var(--dark-panel));
+    border:1px solid var(--dark-line);border-radius:20px}
+th{color:#9DB29B;background:rgba(242,245,236,.04)}
+th,td{border-bottom:1px solid var(--dark-line);color:var(--ink)}
+tbody tr:hover td{background:rgba(166,226,46,.055)}
+.member-cell .who small,.member-cell .who .sub{color:var(--muted)}
+.avatar{background:rgba(166,226,46,.16);color:var(--lime);border:1px solid rgba(166,226,46,.3)}
+.avatar-1,.avatar-2,.avatar-3,.avatar-4,.avatar-5{background:rgba(166,226,46,.14);color:var(--lime)}
+.tabs{background:rgba(242,245,236,.05);border:1px solid var(--dark-line)}
+.tabs a,.tabs button{color:#C9D6C6}
+.tabs a.active,.tabs button.active{background:var(--lime);color:#0A1A0C}
+
+/* ---------- Badges / chips: status still distinct ---------- */
+.badge-active{background:rgba(166,226,46,.16);color:#C9F29B;border:1px solid rgba(166,226,46,.4)}
+.badge-expiring{background:rgba(255,190,80,.15);color:#FFC96B;border:1px solid rgba(255,190,80,.42)}
+.badge-expired{background:rgba(255,110,90,.14);color:#FF9A8A;border:1px solid rgba(255,110,90,.42)}
+.chip{background:rgba(242,245,236,.06);color:var(--ink);border:1px solid var(--border-strong)}
+.chip-warning{background:rgba(255,190,80,.13);color:#FFC96B;border-color:rgba(255,190,80,.4)}
+.chip-danger{background:rgba(255,110,90,.12);color:#FF9A8A;border-color:rgba(255,110,90,.4)}
+.chip-booked,.booked-chip,.calorie-chip,.code-chip{background:rgba(166,226,46,.13);color:#C9F29B;border:1px solid rgba(166,226,46,.38)}
+.rank-badge{background:var(--lime);color:#0A1A0C}
+.alert{border:1px solid var(--border-strong);color:var(--ink)}
+.alert-success{background:rgba(166,226,46,.12);border-color:rgba(166,226,46,.45)}
+.alert-error{background:rgba(255,110,90,.12);border-color:rgba(255,110,90,.45)}
+.alert-warning{background:rgba(255,190,80,.12);border-color:rgba(255,190,80,.45)}
+.toast{background:#0E1B14;color:#fff;border:1px solid rgba(166,226,46,.3);box-shadow:var(--shadow-lift)}
+
+/* ---------- Forms ---------- */
+input[type=text],input[type=email],input[type=number],input[type=date],
+input[type=password],input[type=search],select,textarea{
+    background:rgba(242,245,236,.06);border-color:var(--border-strong);color:var(--ink);color-scheme:dark}
+input::placeholder,textarea::placeholder{color:#7E927F}
+input:focus,select:focus,textarea:focus{border-color:var(--lime);box-shadow:0 0 0 3.5px rgba(166,226,46,.2)}
+.form-group label{color:#E7EFE2}
+.star-input label{color:#43584A}
+.star-input input:checked ~ label,.stars{color:var(--lime)}
+
+/* ---------- Charts / heatmap: green intensity ---------- */
+.bar-fill{background:linear-gradient(180deg,#C9F29B 0%,#A6E22E 45%,#4E7A1E 100%)}
+.bar-fill.lime{background:linear-gradient(180deg,#E4FFB0,#A6E22E)}
+.bar-track,.mini-track,.seat-track{background:rgba(242,245,236,.09)}
+.mini-fill,.seat-fill{background:linear-gradient(90deg,#4E7A1E,var(--lime))}
+.bar-label,.bar-value,.heat-day,.heat-head{color:var(--muted)}
+.heat-cell{background:rgba(242,245,236,.07);border:1px solid rgba(242,245,236,.05)}
+.heat-1{background:rgba(166,226,46,.22)}
+.heat-2{background:rgba(166,226,46,.42)}
+.heat-3{background:rgba(166,226,46,.66)}
+.heat-4{background:var(--lime)}
+.heat-future{background:transparent;border:1px dashed rgba(242,245,236,.14)}
+.donut-legend,.legend-dot{color:var(--muted)}
+.polish-tip{background:#0E2418;color:#fff;border:1px solid rgba(166,226,46,.45)}
+
+/* ---------- Plans / classes / coach / equipment ---------- */
+.plan-price{color:#fff}
+.plan-card.popular,.plan-card.featured{border-color:var(--lime);
+    box-shadow:0 24px 54px rgba(0,0,0,.55)}
+.plan-tag{background:var(--lime);color:#0A1A0C}
+.plan-features li{color:#C9D6C6}
+.class-name,.program-card .p-name,.coach-name{color:#fff}
+.class-meta,.program-card .p-meta,.coach-role,.equip-service{color:var(--muted)}
+.rating-big{color:var(--lime)}
+.coach-avatar{background:linear-gradient(145deg,#1C3A2C,#0E241B);color:var(--lime);border:1px solid rgba(166,226,46,.4)}
+.calendar .day,.bulk-row,.list-row,.meal-row,.activity-row{border-bottom:1px solid var(--dark-line)}
+.activity-icon{background:rgba(166,226,46,.13);color:var(--lime)}
+.member-3d-card,.member-card-banner{background:linear-gradient(150deg,#101D16,#070F0C);
+    border:1px solid rgba(242,245,236,.16);color:#fff}
+.code-pattern{background:#F2F5EC;border-radius:10px;padding:6px}
+.skeleton{background:linear-gradient(100deg,rgba(242,245,236,.06) 40%,rgba(242,245,236,.13) 50%,rgba(242,245,236,.06) 60%)}
+.footer{color:#7E927F;border-top:1px solid var(--dark-line)}
+
+/* ---------- Video-style feature section (dashboard) ---------- */
+.dark-features{margin:26px 0 8px}
+.dark-features .df-head{text-align:center;margin-bottom:20px}
+.dark-features .df-eyebrow{color:var(--lime);font-weight:800;letter-spacing:.22em;
+    font-size:12px;text-transform:uppercase}
+.dark-features .df-title{font-size:clamp(30px,4.4vw,54px);font-weight:800;line-height:1.05;
+    letter-spacing:-.02em;color:#fff;text-transform:uppercase;margin-top:8px}
+.dark-features .df-title .lime{color:var(--lime)}
+.df-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.df-card{background:linear-gradient(165deg,#10241A,#0A1811);border:1px solid var(--dark-line);
+    border-radius:22px;padding:26px 24px;transition:transform .2s ease,border-color .2s ease}
+.df-card:hover{transform:translateY(-5px);border-color:rgba(242,245,236,.24)}
+.df-ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+    background:rgba(166,226,46,.13);border:1px solid rgba(166,226,46,.4);color:var(--lime);margin-bottom:16px}
+.df-card h3{color:#fff;font-size:19px;margin-bottom:8px}
+.df-card p{color:var(--muted);font-size:14px;line-height:1.6}
+.df-split{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;margin-top:18px}
+.df-split-copy{background:linear-gradient(150deg,#0E2418,#07130D);border:1px solid var(--dark-line);
+    border-radius:22px;padding:30px 28px}
+.df-split-copy h3{color:#fff;font-size:clamp(24px,3vw,38px);line-height:1.12;
+    text-transform:uppercase;letter-spacing:-.01em}
+.df-split-copy h3 .lime{color:var(--lime)}
+.df-split-copy p{color:#B9C9B6;margin:12px 0 20px;line-height:1.65;font-size:14.5px}
+.df-mini{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.df-mini .df-card{padding:22px}
+@media(max-width:900px){.df-grid,.df-split{grid-template-columns:1fr}.df-mini{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.df-mini{grid-template-columns:1fr}}
+
+/* ---------- Print stays LIGHT ---------- */
+@media print{
+    body{background:#fff!important;color:#111!important}
+    body::before,body::after{display:none!important}
+    .receipt,.member-3d-card,.member-card-banner,.panel,.card{
+        background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important}
+    .receipt *,.member-3d-card *{color:#111!important}
+}
+@media(prefers-reduced-motion:reduce){
+    .df-card{transition:none}
+}
+
+/* ---------- Dark fixes: hardcoded light patches in older layers ---------- */
+.login-card input[type=text],.login-card input[type=password],.login-card input[type=email]{
+    background:rgba(242,245,236,.07);border:1.5px solid var(--border-strong);color:#fff}
+.login-card input::placeholder{color:#8FA892}
+.login-card input:focus{border-color:var(--lime);box-shadow:0 0 0 3.5px rgba(166,226,46,.2)}
+.login-card .demo-note,.demo-note{background:rgba(242,245,236,.05);
+    border:1px solid var(--dark-line);color:#B9C9B6}
+.login-card .demo-note b,.demo-note b{color:var(--lime)}
+.login-card .btn-lime{background:linear-gradient(145deg,#C9F29B,var(--lime) 60%,#8FC94A);color:#0A1A0C}
+thead th{background:#0C1A13;color:#9DB29B}
+.tabs a,.tabs button{background:rgba(242,245,236,.05);border:1px solid var(--dark-line);color:#C9D6C6}
+.tabs a:hover,.tabs button:hover{color:#fff;border-color:rgba(242,245,236,.28)}
+.tabs a.active,.tabs button.active,.tabs .sel{background:var(--lime);border-color:var(--lime);color:#0A1A0C}
+.tabs a.active .count,.tabs button.active .count{background:rgba(10,26,12,.18);color:#0A1A0C}
+.btn-ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--lime)}
+.btn-ghost:hover{background:rgba(166,226,46,.1);color:#C9F29B}
+.row-actions .btn-outline{background:rgba(242,245,236,.05);color:#EAF2E4}
+
+/* ---------- Dark fixes round 2: hardcoded #FFFFFF / #0B3D36 ---------- */
+.cards .card:nth-child(n),.insight-grid .insight-card:nth-child(n){
+    background:linear-gradient(160deg,var(--dark-panel-2),var(--dark-panel))}
+.plan-card.popular{background:linear-gradient(165deg,#13241A,#0A1711);border-color:rgba(166,226,46,.55)}
+.plan-tag{background:var(--lime);color:#0A1A0C;border:none}
+.plan-price{color:#fff;background:none;-webkit-text-fill-color:#fff}
+.plan-price small{color:var(--muted);-webkit-text-fill-color:var(--muted)}
+.card .number,.insight-card .value,.insight-num,.stat-box .value{
+    background:linear-gradient(92deg,#fff 10%,var(--lime) 95%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.card .number small,.insight-card .value small{-webkit-text-fill-color:var(--muted);color:var(--muted)}
+.avatar{background:rgba(166,226,46,.14);color:var(--lime)}
+.table-wrap{background:linear-gradient(160deg,var(--dark-panel-2),var(--dark-panel));border-color:var(--dark-line)}
+tbody td{border-color:var(--dark-line)}
+tbody tr:hover td{background:rgba(166,226,46,.05)}
+a.hint{color:var(--lime)}
+.calorie-chip,.kcal-chip{background:rgba(166,226,46,.12);color:#C9F29B;border:1px solid rgba(166,226,46,.35)}
+
+/* Image speed: dark placeholder behind header photos (no blank flash) */
+.page-strip,.hero,.login-bg{background:linear-gradient(120deg,#0B1F17,#07110D 60%,#0E241A)}
+
+/* ---------- Header image visibility fix (2026-12-16) ----------
+   Team feedback: header photos looked half there / not clear.
+   Cause: leftover light-theme ivory bottom fade (kept alive by
+   tint-class specificity) + heavy full-image dimming.
+   Now: photo fills the whole strip, shade is a left-side text
+   gradient only, bottom fades to the dark page base in the
+   last 15% only. No ivory fog anywhere. */
+.page-hero,.page-strip{min-height:340px}
+.page-hero-img,.page-strip>img,.hero-bg-img,.hero-img-wrap img{
+    position:absolute;inset:0;left:0;top:0;width:100%;height:100%;
+    object-fit:cover;transform-origin:center;
+    transform:translate3d(var(--hpx,0px),calc(var(--hpy,0px) + var(--hsy,0px) + var(--sy,0px)),0) scale(1.04)}
+.page-hero:hover .page-hero-img,.page-strip:hover>img{
+    transform:translate3d(var(--hpx,0px),calc(var(--hpy,0px) + var(--hsy,0px) + var(--sy,0px)),0) scale(1.06)}
+.page-strip[data-crop]>img{width:100%;left:0}
+.page-hero .page-hero-shade,
+.page-hero.tint-strong .page-hero-shade,
+.page-hero.tint-warm .page-hero-shade,
+.page-strip .strip-shade,
+.page-strip.tint-lime .strip-shade,
+.page-strip.tint-teal .strip-shade,
+.page-strip.tint-warm .strip-shade,
+.hero .hero-shade{
+    background:
+        linear-gradient(90deg,rgba(4,10,7,.72) 0%,rgba(4,10,7,.46) 34%,rgba(4,10,7,.12) 55%,rgba(4,10,7,0) 72%),
+        linear-gradient(to top,#07110D 0%,rgba(7,17,13,.5) 6%,rgba(7,17,13,0) 15%)}
+.login-shade,.login-vignette{
+    background:
+        linear-gradient(90deg,rgba(3,8,5,.78) 0%,rgba(3,8,5,.5) 36%,rgba(3,8,5,.14) 58%,rgba(3,8,5,0) 76%),
+        linear-gradient(to top,rgba(7,17,13,.85) 0%,rgba(7,17,13,0) 14%)}
+.page-hero::after,.page-strip::after{
+    background:radial-gradient(130% 100% at 50% 38%,transparent 72%,rgba(4,10,7,.2) 100%)}
+.page-hero img,.page-strip img,.hero-bg-img,.hero-img-wrap img,.login-bg-img,.login-bg img{
+    filter:saturate(1.08) contrast(1.03) brightness(1.02)}
+.strip-title,.page-hero-title,.strip-sub,.page-hero-sub,.hero h1,.hero h2,.hero .hero-date{
+    text-shadow:0 2px 18px rgba(0,0,0,.75),0 1px 4px rgba(0,0,0,.8)}
+/* Ken Burns: gentle, subject stays in frame (scale 1.0-1.06) */
+.login-bg{inset:0}
+.login-bg img,.login-bg-img{inset:0;width:100%;height:100%;object-fit:cover;
+    transform-origin:center;animation:kenburns-clear 26s ease-in-out infinite alternate}
+@keyframes kenburns-clear{from{transform:scale(1.0)}to{transform:scale(1.06) translateX(-.6%)}}
+/* Per-image focal points (subject checked individually) */
+img[src*="gym-analytics"]{object-position:center 30%!important}
+img[src*="gym-barbell"]{object-position:center 46%!important}
+img[src*="gym-classes"]{object-position:center 36%!important}
+img[src*="gym-dashboard"]{object-position:center 38%!important}
+img[src*="gym-diet"]{object-position:center 54%!important}
+img[src*="gym-entry"]{object-position:center 40%!important}
+img[src*="gym-equipment"]{object-position:center 44%!important}
+img[src*="gym-hero"]{object-position:center 48%!important}
+img[src*="gym-members"]{object-position:center 34%!important}
+img[src*="gym-plans"]{object-position:center 46%!important}
+img[src*="gym-profile"]{object-position:center 36%!important}
+img[src*="gym-ratings"]{object-position:center 34%!important}
+img[src*="gym-renewal"]{object-position:center 34%!important}
+@media(max-width:900px){.page-hero,.page-strip{min-height:250px}}
+@media(prefers-reduced-motion:reduce){
+    .login-bg img,.login-bg-img{animation:none;transform:scale(1.02)}}
+
+/* ---------- Trainer management cards (admin adds/edits) ---------- */
+.trainer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+.trainer-card{background:linear-gradient(160deg,var(--dark-panel-2),var(--dark-panel));
+    border:1px solid var(--dark-line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.trainer-card.trainer-inactive{opacity:.62}
+.trainer-top{display:flex;gap:16px;align-items:flex-start}
+.trainer-avatar{width:64px;height:64px;border-radius:20px;font-size:24px;flex:none}
+.trainer-name{font-family:Sora,Inter,sans-serif;font-size:24px;font-weight:800;
+    letter-spacing:-.02em;text-transform:uppercase;color:#fff;line-height:1.1}
+.trainer-meta{display:grid;gap:6px;margin-top:16px;color:var(--muted);font-size:13.5px;font-weight:600}
+.trainer-meta b{color:#fff}
+.trainer-actions{display:flex;gap:10px;align-items:flex-start;margin-top:16px;flex-wrap:wrap}
+.trainer-edit summary,.trainer-add summary{cursor:pointer;list-style:none;display:inline-block}
+.trainer-edit summary::-webkit-details-marker,.trainer-add summary::-webkit-details-marker{display:none}
+.trainer-edit form{margin-top:14px;min-width:min(300px,80vw)}
+.trainer-add{margin-top:20px}
+.trainer-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));
+    gap:14px;margin-top:16px;align-items:end}
+
+/* ---------- Alignment + colour fix round (2026-12-16 21:15) ----------
+   Team feedback: class day columns ivory, class names breaking
+   mid-word, header index numbers unwanted, bulk-attendance row
+   cream with invisible text, monthly table cramped, headings
+   clipped under sticky topbar. */
+/* Headings never hide under the sticky topbar */
+html{scroll-padding-top:104px}
+.panel,.section-head,.panel-head,.toolbar,.class-week{scroll-margin-top:104px}
+/* Classes schedule: dark day columns, names never break mid-word */
+.class-day{background:linear-gradient(170deg,#0C1D16,#081510);
+    border:1px solid var(--dark-line);color:var(--ink)}
+.class-day-head b{color:#fff}
+.class-day-head span{color:var(--muted)}
+.class-card{background:linear-gradient(160deg,var(--dark-panel-2),var(--dark-panel));
+    border:1px solid var(--dark-line);color:var(--ink)}
+.class-name{font-size:clamp(20px,1.45vw,26px)!important;line-height:1.12;
+    word-break:normal;overflow-wrap:normal;hyphens:none}
+.class-meta{color:var(--muted)}
+.class-rest{color:var(--muted)}
+.class-booked-note{background:rgba(166,226,46,.12);color:#C9F29B;
+    border:1px solid rgba(166,226,46,.38)}
+.booked-chip{background:rgba(166,226,46,.12);color:#C9F29B;border:1px solid rgba(166,226,46,.35)}
+.booked-x{color:#FF9A8A}
+.booked-x:hover{background:rgba(255,110,90,.16)}
+@media(max-width:1600px){.class-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:980px){.class-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.class-week{grid-template-columns:minmax(0,1fr)}}
+/* Bulk attendance rows: dark hover/selected, text always visible */
+.bulk-row{border-bottom:1px solid var(--dark-line);border-radius:12px;
+    padding-left:10px;padding-right:10px;color:var(--ink)}
+.bulk-row:hover{background:rgba(166,226,46,.07)}
+.bulk-row:has(input[type=checkbox]:checked){
+    background:rgba(166,226,46,.13);box-shadow:inset 0 0 0 1px rgba(166,226,46,.45)}
+.bulk-row.disabled{opacity:.62}
+.bulk-row input[type=checkbox]{accent-color:var(--lime)}
+.bulk-row b{color:#fff}
+.bulk-row small{color:var(--muted)}
+/* Monthly report + tables: no squeezed columns, dates never wrap */
+.grid-main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:1020px){.grid-main{grid-template-columns:1fr}}
+.table-wrap{overflow-x:auto}
+.grid-main table{min-width:560px}
+th,td{white-space:nowrap;padding:13px 16px}
+td:first-child,th:first-child{white-space:normal;min-width:150px}
+/* Leftover light-theme patches audit */
+.calendar td,.cal-day{background:rgba(242,245,236,.04);color:var(--ink);
+    border-color:var(--dark-line)}
+.calendar td.present,.cal-day.present{background:rgba(166,226,46,.16);color:#C9F29B}
+.calendar td.blank,.cal-day.blank{background:transparent;color:#5F7263}
+.heat-future{background:transparent;color:#5F7263}
+.member-code{background:rgba(242,245,236,.06);border:1px solid var(--border-strong);color:var(--ink)}
+.member-code-text b{color:#fff}
+.m3-code-row .member-code{background:rgba(242,245,236,.08)}
+select option{background:#0C1D16;color:var(--ink)}
+.skeleton{background:linear-gradient(100deg,rgba(242,245,236,.06) 40%,rgba(242,245,236,.13) 50%,rgba(242,245,236,.06) 60%)}
+.empty{background:rgba(242,245,236,.03);border:1px dashed var(--border-strong);color:var(--muted)}
+.list-row:hover,.meal-row:hover,.activity-row:hover{background:rgba(166,226,46,.05)}
+.bell-drop{background:rgba(12,26,20,.97);border:1px solid var(--border-strong);color:var(--ink);box-shadow:var(--shadow-lift)}
+.bell-drop .bell-row:hover{background:rgba(242,245,236,.06)}
+.palette{background:#0C1D16;border:1px solid var(--border-strong);color:var(--ink)}
+/* Sticky thead only where wrap can overflow visibly; panel tables static */
+@media(min-width:1101px){.table-wrap{overflow:visible}
+.grid-main .table-wrap{overflow-x:auto}
+.grid-main thead th{position:static}}
+.plan-price{line-height:1.08}
+.plan-price small{margin-top:8px;line-height:1.3}
+
+/* Word-colour AA spot fixes (dark): context/label text readable */
+.card.accent .context b,.today-card .t-sub b{color:#C9F29B}
+.today-card .t-label,.card .label{color:#A9BBA9}

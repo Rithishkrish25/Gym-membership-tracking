@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body>
+<!--
+  Cinematic login: full-bleed gym photo with a slow Ken Burns zoom,
+  mouse parallax (photo drifts opposite the cursor, glass card tilts
+  slightly), deep-teal vignette, film grain and a lime beam accent.
+  All motion is transform/opacity only and stops for reduced motion.
+-->
+<div class="login-wrap">
+    <div class="login-bg" aria-hidden="true">
+        <img class="login-bg-img" th:src="@{/images/gym-hero.jpg}"
+             data-parallax="20" alt="">
+    </div>
+    <div class="login-vignette" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="login-beam" aria-hidden="true"></div>
+
+    <!-- Left: staggered display headline over the photo -->
+    <section class="login-side">
+        <div class="login-brand-row">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>
+                </svg>
+            </div>
+            <div class="eyebrow eyebrow-light">Code2Career · Project 06</div>
+        </div>
+        <h1 class="login-display" aria-label="Members. Renewals. Check-ins.">
+            <span class="line-mask"><span class="line">Members.</span></span>
+            <span class="line-mask"><span class="line">Renewals.</span></span>
+            <span class="line-mask"><span class="line lime">Check-ins.</span></span>
+        </h1>
+        <p class="login-exact-title">Gym Membership and Fitness Tracker</p>
+        <div th:replace="~{fragments/layout :: dumbbell('')}"></div>
+        <p class="login-lede">Register members, renew plans, allow check-in only for active members, and track every workout and body-weight change.</p>
+        <ul class="login-points">
+            <li>Admin, trainer and member logins with roles</li>
+            <li>Diet plans, bulk check-in and trainer ratings</li>
+            <li>Class booking and equipment status</li>
+            <li>Data is saved — members stay after restart</li>
+        </ul>
+        <div class="login-stats" aria-label="Gym numbers">
+            <div class="login-stat"><div class="n"><span data-massive-count="" th:attr="data-massive-count=${memberCount}" th:text="${memberCount}">0</span></div><div class="l">Members</div></div>
+            <div class="login-stat"><div class="n"><span class="lime" data-massive-count="" th:attr="data-massive-count=${activeCount}" th:text="${activeCount}">0</span></div><div class="l">Active Now</div></div>
+            <div class="login-stat"><div class="n"><span data-massive-count="" th:attr="data-massive-count=${classCount}" th:text="${classCount}">0</span></div><div class="l">Weekly Classes</div></div>
+            <div class="login-stat"><div class="n"><span data-massive-count="" th:attr="data-massive-count=${equipmentCount}" th:text="${equipmentCount}">0</span></div><div class="l">Equipment</div></div>
+        </div>
+        <div class="login-cue"><span class="cue-line"></span>Open 5 AM – 10 PM · Project 06 · Code2Career</div>
+    </section>
+
+    <!-- Right: frosted-glass sign-in card -->
+    <main class="login-main">
+        <div class="login-card" id="loginCard">
+            <div class="eyebrow eyebrow-light">Member Access</div>
+            <h2>Welcome <span class="lime">back</span></h2>
+            <p class="subtitle">Sign in as admin, trainer or member. Each role sees its own pages.</p>
+            <div class="alert alert-error" th:if="${param.error}" role="alert">
+                <span aria-hidden="true">⚠</span><span>Invalid username or password. Please try again.</span>
+            </div>
+            <div class="alert alert-success" th:if="${param.logout}">
+                <span aria-hidden="true">✓</span><span>You have been logged out successfully.</span>
+            </div>
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="admin / trainer / your email" required autofocus autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-lime magnetic">Sign In</button>
+            </form>
+            <!-- One-tap demo logins: chips fill the form, user presses Sign In -->
+            <div class="demo-chips" aria-label="Demo login quick fill">
+                <button type="button" class="demo-chip" data-fill-user="admin" data-fill-pass="admin123">
+                    <b>Admin</b><small>admin / admin123</small>
+                </button>
+                <button type="button" class="demo-chip" data-fill-user="trainer" data-fill-pass="trainer123">
+                    <b>Trainer</b><small>trainer / trainer123</small>
+                </button>
+                <button type="button" class="demo-chip" data-fill-user="arun.kumar@example.com" data-fill-pass="member123">
+                    <b>Member</b><small>Arun / member123</small>
+                </button>
+            </div>
+            <div class="demo-note">
+                Demo logins — tap a chip above to fill, then Sign In.<br>
+                Member username is the full email:
+                <b>arun.kumar@example.com</b> / <b>member123</b>
+            </div>
+            <p class="login-foot">
+                Code2Career Project 06 · Ramco Institute of Technology
+            </p>
+        </div>
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trainers & Ratings')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('ratings')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Trainers & Ratings')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Trainers · Trainer feedback', 'Trainers & Ratings', ${isAdmin ? 'Admin: add trainer details here with the Add Trainer form below, or edit a trainer card. Members rate a trainer from their own page, once per day.' : 'Our trainers, their ratings and classes. Members rate a trainer from their own page, once per day.'}, '/images/gym-ratings.jpg', 'center 40%', '')}"></div>
+
+            <!-- Our Trainers: admin manages, trainer views -->
+            <div class="panel reveal" id="trainers" style="margin-bottom:20px">
+                <div class="panel-head"><h2>Our Trainers</h2>
+                    <span class="hint" th:text="${trainers.size() + ' trainers'}"></span></div>
+                <details class="trainer-add" open th:if="${isAdmin}" style="margin:14px 0 26px">
+                    <summary class="btn">+ Add Trainer</summary>
+                    <form id="addTrainerForm" th:action="@{/trainers}" method="post" class="trainer-form">
+                        <div class="form-group"><label for="trainerName">Name</label>
+                            <input type="text" id="trainerName" name="name" placeholder="e.g. Cardio Coach" required></div>
+                        <div class="form-group"><label for="trainerSpec">Specialization</label>
+                            <input type="text" id="trainerSpec" name="specialization" placeholder="e.g. Cardio &amp; HIIT" required></div>
+                        <div class="form-group"><label for="trainerEmail">Email</label>
+                            <input type="email" id="trainerEmail" name="email" placeholder="trainer@example.com" required></div>
+                        <div class="form-group"><label for="trainerPhone">Phone</label>
+                            <input type="text" id="trainerPhone" name="phone" placeholder="+91 90000 00004" required></div>
+                        <div class="form-group"><label for="trainerExp">Experience (years)</label>
+                            <input type="number" id="trainerExp" name="experienceYears" min="0" value="1" required></div>
+                        <button type="submit" class="btn">Add Trainer</button>
+                    </form>
+                </details>
+                <div class="trainer-grid">
+                    <div class="trainer-card" th:each="t : ${trainers}"
+                         th:classappend="${t.active} ? '' : ' trainer-inactive'">
+                        <div class="trainer-top">
+                            <div class="coach-avatar trainer-avatar" aria-hidden="true" th:text="${t.initials}">HT</div>
+                            <div style="flex:1;min-width:160px">
+                                <div class="coach-role" th:text="${t.specialization}">Head Coach</div>
+                                <div class="trainer-name" th:text="${t.name}">Head Trainer</div>
+                                <div class="stars" aria-hidden="true" th:text="${t.starSymbols}">★★★★★</div>
+                            </div>
+                            <span class="badge" th:classappend="${t.active} ? 'badge-active' : 'badge-expired'"
+                                  th:text="${t.active} ? 'Active' : 'Inactive'">Active</span>
+                        </div>
+                        <div class="trainer-meta">
+                            <span><b th:text="${t.averageRating}">0.0</b> average ·
+                                <span th:text="${t.ratingCount}">0</span> ratings</span>
+                            <span><b th:text="${t.classCount}">0</b> classes taught</span>
+                            <span><b th:text="${t.experienceYears}">0</b> years experience</span>
+                            <span th:text="${t.email}">trainer@example.com</span>
+                            <span th:text="${t.phone}">+91 90000 00001</span>
+                        </div>
+                        <div class="trainer-actions" th:if="${isAdmin}">
+                            <details class="trainer-edit">
+                                <summary class="btn btn-outline btn-small">Edit</summary>
+                                <form th:action="@{/trainers/{id}/edit(id=${t.id})}" method="post">
+                                    <div class="form-group"><label>Name</label>
+                                        <input type="text" name="name" th:value="${t.name}" required></div>
+                                    <div class="form-group"><label>Specialization</label>
+                                        <input type="text" name="specialization" th:value="${t.specialization}" required></div>
+                                    <div class="form-group"><label>Email</label>
+                                        <input type="email" name="email" th:value="${t.email}" required></div>
+                                    <div class="form-group"><label>Phone</label>
+                                        <input type="text" name="phone" th:value="${t.phone}" required></div>
+                                    <div class="form-group"><label>Experience (years)</label>
+                                        <input type="number" name="experienceYears" min="0" th:value="${t.experienceYears}" required></div>
+                                    <button type="submit" class="btn btn-small">Save Trainer</button>
+                                </form>
+                            </details>
+                            <form th:action="@{/trainers/{id}/toggle(id=${t.id})}" method="post">
+                                <button type="submit" class="btn btn-outline btn-small"
+                                        th:text="${t.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <p class="hint" th:if="${!isAdmin}">Trainer details are managed by the gym admin.</p>
+            </div>
+
+
+            <div class="grid-main section-gap">
+                <!-- Average + distribution -->
+                <div class="panel reveal">
+                    <div class="panel-head"><h2>Average Rating</h2><span class="hint" th:text="${ratingCount + ' ratings'}"></span></div>
+                    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 16px">
+                        <div class="rating-big" th:text="${averageRating}">0.0</div>
+                        <div>
+                            <div class="stars" aria-hidden="true">★★★★★</div>
+                            <div style="color:#5C6F6A;font-weight:600;font-size:13.5px">out of 5 stars</div>
+                        </div>
+                    </div>
+                    <div class="mini-bars">
+                        <div class="mini-bar-row" th:each="row : ${starDistribution}">
+                            <span class="name" th:text="${row['stars'] + ' star'}"></span>
+                            <div class="mini-track"><div class="mini-fill lime" th:style="'width:' + ${row['percent']} + '%'"></div></div>
+                            <span class="value" th:text="${row['count']}"></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Latest ratings -->
+                <div class="panel">
+                    <div class="panel-head"><h2>Latest Ratings</h2></div>
+                    <div class="list-rows" th:if="${!ratings.isEmpty()}">
+                        <div class="list-row" th:each="r, stat : ${ratings}" th:if="${stat.index < 5}">
+                            <div class="grow">
+                                <b th:text="${r.memberName}"></b>
+                                <small th:text="${#temporals.format(r.ratingDate, 'd MMM yyyy')}"></small>
+                            </div>
+                            <span class="stars" th:text="${r.starSymbols}"></span>
+                        </div>
+                    </div>
+                    <div class="empty" th:if="${ratings.isEmpty()}">
+                        <div class="empty-title">No ratings yet</div>
+                        Member ratings will appear here.
+                    </div>
+                </div>
+            </div>
+
+            <!-- All ratings with comments -->
+            <div class="panel reveal" style="padding-top:8px">
+                <div class="table-wrap" th:if="${!ratings.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Member</th><th>Trainer</th><th>Stars</th><th>Comment</th><th>Date</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${ratings}">
+                            <td><a th:href="@{/members/{id}(id=${r.memberId})}" th:text="${r.memberName}" style="font-weight:700;color:inherit"></a></td>
+                            <td th:text="${r.trainerName}"></td>
+                            <td><span class="stars" th:text="${r.starSymbols}"></span> <b th:text="${r.stars}"></b></td>
+                            <td th:text="${r.comment != null ? r.comment : '—'}"></td>
+                            <td th:text="${#temporals.format(r.ratingDate, 'd MMM yyyy')}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${ratings.isEmpty()}">
+                    <div class="empty-title">No ratings yet</div>
+                    Ask members to rate the trainer from their own login page.
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

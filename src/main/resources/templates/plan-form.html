@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Plan Form')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('plans')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar(${plan.id == null ? 'Add Plan' : 'Edit Plan'})}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div class="panel form-card">
+                <h2 th:text="${plan.id == null ? 'Add a Membership Plan' : 'Edit Membership Plan'}"></h2>
+                <p class="subtitle">Days must be more than 0 and the fee cannot be negative.</p>
+                <form th:action="${plan.id == null ? '/plans' : '/plans/' + plan.id}" th:object="${plan}" method="post">
+                    <div class="form-group">
+                        <label for="name">Plan Name</label>
+                        <input type="text" id="name" th:field="*{name}" placeholder="e.g. Monthly" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="days">Duration (days)</label>
+                        <input type="number" id="days" th:field="*{days}" min="1" placeholder="30" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fee">Fee (₹)</label>
+                        <input type="number" id="fee" th:field="*{fee}" step="0.01" min="0" placeholder="999" required>
+                        <div class="help" id="perDay"></div>
+                    </div>
+                    <div class="row-actions">
+                        <button type="submit" class="btn" th:text="${plan.id == null ? 'Add Plan' : 'Update Plan'}"></button>
+                        <a class="btn btn-outline" th:href="@{/plans}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script>
+    // Live fee-per-day hint while typing.
+    (function () {
+        var days = document.getElementById('days'), fee = document.getElementById('fee'),
+            hint = document.getElementById('perDay');
+        function update() {
+            var d = Number(days.value), f = Number(fee.value);
+            hint.textContent = (d > 0 && f >= 0 && fee.value !== '')
+                ? 'That is about ₹' + Math.round(f / d) + ' per day.' : '';
+        }
+        days.addEventListener('input', update);
+        fee.addEventListener('input', update);
+        update();
+    })();
+</script>
+</body>
+</html>

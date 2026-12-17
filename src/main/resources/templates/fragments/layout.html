@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Page head: title, viewport and the shared stylesheet -->
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var t=localStorage.getItem("gymThemeV2");if(t!=="light"&&t!=="dark"){var m=document.cookie.match(/(?:^|; )gymThemeV2=(light|dark)/);t=m?m[1]:"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
+    <title th:text="${pageTitle} + ' - Gym Membership and Fitness Tracker'">Gym Membership and Fitness Tracker</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/polish.css}">
+    <link rel="stylesheet" th:href="@{/css/massive.css}">
+    <link rel="stylesheet" th:href="@{/css/dark.css}">
+    <link rel="stylesheet" th:href="@{/css/human.css}">
+    <link rel="stylesheet" th:href="@{/css/light.css}">
+    <link rel="stylesheet" th:href="@{/css/premium.css}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230E7C6B'/%3E%3Cpath d='M7 7v10M4.5 9.5v5M17 7v10M19.5 9.5v5M7 12h10' stroke='%23B7E26B' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+</head>
+
+<!--
+  Left sidebar navigation (deep teal). The "active" value highlights the
+  current page. Menu items are filtered by role: currentUser/currentRole/
+  isAdmin/isTrainer/isMember come from GlobalModelAdvice on every page.
+  ADMIN sees everything, TRAINER sees staff pages without renewals,
+  MEMBER sees only their own /my area.
+-->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>
+            </svg>
+        </div>
+        <div>
+            <div class="brand-name">Gym Membership<br>and <span>Fitness Tracker</span></div>
+            <div class="brand-sub">Code2Career · Project 06 · QuadCoders</div>
+        </div>
+    </div>
+    <nav class="side-nav">
+        <!-- Staff menu (admin + trainer) -->
+        <th:block th:if="${isAdmin or isTrainer}">
+            <a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.5"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.5"/><rect x="3" y="15" width="7.5" height="6" rx="1.5"/></svg>
+                Dashboard</a>
+            <a th:href="@{/members}" th:classappend="${active == 'members'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.2 2.9-5 6-5s5.4 1.8 6 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.3c1.8.7 2.9 2.3 3.2 4.7"/></svg>
+                Members</a>
+            <a th:href="@{/plans}" th:classappend="${active == 'plans'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>
+                Plans</a>
+            <a th:if="${isAdmin}" th:href="@{/renewals}" th:classappend="${active == 'renewals'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v5h-5"/></svg>
+                Renewals</a>
+            <a th:href="@{/attendance}" th:classappend="${active == 'attendance'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2.2 2.2L15.5 13.5"/></svg>
+                Attendance</a>
+            <a th:href="@{/classes}" th:classappend="${active == 'classes'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+                Classes</a>
+            <a th:href="@{/workouts}" th:classappend="${active == 'workouts'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4.5l2.5-6.5 4.5 12 2.5-5.5h5"/></svg>
+                Workouts</a>
+            <a th:href="@{/diet-plans}" th:classappend="${active == 'diet'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3.2-7-8 0-3 1.8-5.5 4-6.5C10.5 5.8 11.5 5 12 3c.5 2 1.5 2.8 3 3.5 2.2 1 4 3.5 4 6.5 0 4.8-3 8-7 8Z"/><path d="M12 3c.8-1.2 2.2-1.8 3.5-1.5-.2 1.4-1.2 2.6-2.8 2.8"/></svg>
+                Diet Plans</a>
+            <a th:href="@{/equipment}" th:classappend="${active == 'equipment'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+                Equipment</a>
+            <a th:href="@{/ratings}" th:classappend="${active == 'ratings'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></svg>
+                Trainers</a>
+            <a th:href="@{/analytics}" th:classappend="${active == 'analytics'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+                Analytics</a>
+        </th:block>
+        <!-- Member menu: only their own area -->
+        <th:block th:if="${isMember}">
+            <a th:href="@{/my}" th:classappend="${active == 'my'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9.5h12V10"/></svg>
+                My Dashboard</a>
+            <a th:href="@{/classes}" th:classappend="${active == 'classes'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+                Classes</a>
+            <a th:href="@{/equipment}" th:classappend="${active == 'equipment'} ? 'active'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+                Equipment</a>
+            <a th:href="@{/my} + '#workouts'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4.5l2.5-6.5 4.5 12 2.5-5.5h5"/></svg>
+                My Workouts</a>
+            <a th:href="@{/my} + '#diet'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-7-3.2-7-8 0-3 1.8-5.5 4-6.5C10.5 5.8 11.5 5 12 3c.5 2 1.5 2.8 3 3.5 2.2 1 4 3.5 4 6.5 0 4.8-3 8-7 8Z"/><path d="M12 3c.8-1.2 2.2-1.8 3.5-1.5-.2 1.4-1.2 2.6-2.8 2.8"/></svg>
+                My Diet Plan</a>
+            <a th:href="@{/my} + '#rate'">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></svg>
+                Rate Trainer</a>
+        </th:block>
+    </nav>
+    <div class="sidebar-foot">
+        <div class="admin-chip">
+            <span class="avatar" th:text="${currentInitials}">AD</span>
+            <div class="who">
+                <b th:text="${currentUser}">Admin</b>
+                <small><span class="role-chip" th:text="${currentRole}">ADMIN</span></small>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+</aside>
+
+<!--
+  Top bar: page title, date, global member search (staff only),
+  Ctrl+K command palette button and the notification bell.
+  Bell data (notifExpiring / notifExpiredCount / notifTodayCheckIns /
+  notifMemberNotice / notifBadge) comes from GlobalModelAdvice.
+-->
+<header class="topbar" th:fragment="topbar(pageTitle)">
+    <div>
+        <h1 th:text="${pageTitle}">Dashboard</h1>
+        <div class="date-note" th:text="${#temporals.format(#temporals.createToday(), 'EEEE, d MMMM yyyy')}">Today</div>
+    </div>
+    <div class="topbar-actions">
+        <form class="global-search" th:if="${isAdmin or isTrainer}" th:action="@{/members}" method="get" role="search">
+            <input type="search" name="search" placeholder="Search members…" aria-label="Search members">
+            <button type="submit" class="btn btn-outline btn-small">Search</button>
+        </form>
+        <button type="button" class="kbd-hint" id="paletteBtn" aria-label="Open command palette">
+            <span class="kbd-label">Quick jump</span><kbd>Ctrl</kbd><kbd>K</kbd>
+        </button>
+        <div class="bell-wrap">
+            <button type="button" class="bell-btn" id="bellBtn" aria-label="Notifications" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+                <span class="bell-badge" th:if="${notifBadge > 0}" th:text="${notifBadge}">0</span>
+            </button>
+            <div class="bell-panel" id="bellPanel" role="menu" aria-label="Notifications panel">
+                <h3>Notifications</h3>
+                <!-- Staff view: expiring members + expired + today summary -->
+                <th:block th:if="${isAdmin or isTrainer}">
+                    <div class="bell-sub">Memberships ending within 7 days need a renewal reminder.</div>
+                    <div th:if="${!notifExpiring.isEmpty()}">
+                        <a class="bell-row" th:each="m : ${notifExpiring}" th:href="@{/members/{id}(id=${m.id})}">
+                            <span class="avatar" th:classappend="${m.avatarClass}" th:text="${m.initials}">AK</span>
+                            <span class="grow">
+                                <b th:text="${m.name}"></b>
+                                <small>Valid until <span th:text="${#temporals.format(m.validUntil, 'd MMM yyyy')}"></span></small>
+                            </span>
+                            <span class="chip chip-warning" th:text="${m.daysLeftLabel}"></span>
+                        </a>
+                    </div>
+                    <div class="bell-empty" th:if="${notifExpiring.isEmpty()}">
+                        No memberships expire in the next 7 days.
+                    </div>
+                    <div class="bell-foot">
+                        <a th:href="@{/members(filter='expired')}">
+                            <span th:text="${notifExpiredCount}">0</span> expired member(s) — view and renew
+                        </a>
+                        <span style="color:#5C6F6A">
+                            <span th:text="${notifTodayCheckIns}">0</span> check-in(s) so far today
+                        </span>
+                    </div>
+                </th:block>
+                <!-- Member view: only their own expiry notice -->
+                <th:block th:if="${isMember}">
+                    <div class="bell-sub" th:if="${notifMemberNotice != null}" th:text="${notifMemberNotice}"></div>
+                    <div class="bell-empty" th:if="${notifMemberNotice == null}">
+                        You are all set. No membership alerts right now.
+                    </div>
+                    <div class="bell-foot">
+                        <a th:href="@{/my}">Open my dashboard</a>
+                    </div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command palette overlay (Ctrl/Cmd+K). Page links are read from
+         the sidebar by app.js, so they are automatically role-aware;
+         member results come from /api/members/search (staff only). -->
+    <div class="command-palette" id="commandPalette" th:attr="data-member-search=${isAdmin or isTrainer} ? '1' : '0'" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="palette-card">
+            <div class="palette-search">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                <input type="text" id="paletteInput" placeholder="Jump to a page or search a member…" autocomplete="off" aria-label="Command palette search">
+            </div>
+            <div class="palette-list" id="paletteList"></div>
+            <div class="palette-foot">
+                <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+                <span><kbd>Enter</kbd> open</span>
+                <span><kbd>Esc</kbd> close</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!--
+  Cinematic page header strip: gym photo background with a deep-teal
+  gradient overlay, film grain, bold uppercase title and lime underline.
+  Parameters: eyebrow micro-label, title, subtitle, image path under
+  /images, object-position for the crop, and an overlay tint class
+  ('' or 'tint-strong'). The topbar keeps the page <h1>; this strip
+  title is an <h2> so heading order stays correct.
+-->
+<div class="page-hero reveal" th:fragment="pageHero(eyebrow, title, subtitle, img, pos, tint)"
+     th:classappend="${tint}">
+    <img class="page-hero-img" data-parallax-img th:src="@{${img}}"
+         th:style="'object-position:' + ${pos}" alt="" aria-hidden="true">
+    <div class="page-hero-shade" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="page-hero-content">
+        <div class="eyebrow eyebrow-light" th:text="${eyebrow}">Gym</div>
+        <h2 class="page-hero-title" th:text="${title}">Page</h2>
+        <div class="lime-rule" aria-hidden="true"></div>
+        <p class="page-hero-sub" th:text="${subtitle}"></p>
+    </div>
+</div>
+
+<!-- Flash messages: success becomes a toast (top-right), error/warning stay as banners -->
+<div th:fragment="messages">
+    <div class="alert alert-error" th:if="${error}" role="alert">
+        <span aria-hidden="true">⚠</span><span th:text="${error}"></span>
+    </div>
+    <div class="alert alert-warning" th:if="${warning}" role="alert">
+        <span aria-hidden="true">⚠</span><span th:text="${warning}"></span>
+    </div>
+    <div class="toast" th:if="${success}" id="toast" role="status">
+        <span class="tick" aria-hidden="true">✓</span><span th:text="${success}"></span>
+    </div>
+</div>
+
+<!--
+  Attendance calendar for the current month. "weeks" comes from
+  GymService.getAttendanceCalendar: present days are highlighted teal,
+  today gets a lime outline.
+-->
+<div th:fragment="calendar(weeks, monthLabel)">
+    <div class="panel-head">
+        <h2>Attendance Calendar</h2>
+        <span class="hint" th:text="${monthLabel}">December 2026</span>
+    </div>
+    <table class="calendar" aria-label="Attendance calendar for this month">
+        <thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+        <tbody>
+        <tr th:each="week : ${weeks}">
+            <td th:each="cell : ${week}"
+                th:classappend="${cell['day'] == null ? 'blank' : (cell['present'] ? 'present' : '') + (cell['today'] ? ' today' : '')}"
+                th:text="${cell['day']}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="calendar-legend">
+        <span><span class="swatch" style="background:#0E7C6B"></span>Present</span>
+        <span><span class="swatch" style="background:#F6F0DF;box-shadow:inset 0 0 0 2px #B7E26B"></span>Today</span>
+        <span><span class="swatch" style="background:#F6F0DF"></span>Absent</span>
+    </div>
+</div>
+
+<!-- Meal rows of a diet plan (reused on diet page, profile and /my) -->
+<div class="meal-rows" th:fragment="mealRows(diet)">
+    <div class="meal-row"><span class="meal-name">Breakfast</span><span th:text="${diet.breakfast}"></span></div>
+    <div class="meal-row"><span class="meal-name">Lunch</span><span th:text="${diet.lunch}"></span></div>
+    <div class="meal-row"><span class="meal-name">Dinner</span><span th:text="${diet.dinner}"></span></div>
+    <div class="meal-row" th:if="${diet.snacks != null}"><span class="meal-name">Snacks</span><span th:text="${diet.snacks}"></span></div>
+</div>
+
+<!--
+  Member code block: the GYM-0001 code plus its QR-like pattern
+  (15 x 15 cells from GymService.memberCodePattern, generated from
+  the member id + email). Honest label: it is a visual member code,
+  not a scannable QR code - staff type the code at check-in.
+-->
+<div class="member-code-block" th:fragment="memberCode(code, cells)">
+    <div class="code-pattern" role="img"
+         th:aria-label="${'Member code pattern for ' + code}">
+        <span th:each="cell : ${cells}" th:classappend="${cell} ? 'on'"></span>
+    </div>
+    <div class="code-text">
+        <div class="code-label">Member Code</div>
+        <div class="code-value" th:text="${code}">GYM-0001</div>
+        <div class="code-note">Show this code at the gym desk for check-in.
+            Pattern is a visual member code, not a scannable QR code.</div>
+    </div>
+</div>
+
+<footer class="app-footer" th:fragment="footer"><span><b>QuadCoders</b> · Code2Career Project 06 · Mentor: Abisivatharini</span><span>Spring Boot · JdbcTemplate · H2 · Press Ctrl K to search</span></footer>
+
+<!-- Shared vanilla JS: tilt, count-up, palette, bell, confetti, clock -->
+
+<!-- Real WebGL 3D gym scene (dumbbell3d.js); CSS fallback if WebGL unavailable -->
+<div th:fragment="dumbbell(cls)" th:class="'db-stage ' + ${cls}">
+  <canvas class="db3d-canvas" data-dumbbell3d th:attr="data-db3d-intro=${cls == '' ? 'true' : null}" aria-label="Interactive 3D dumbbell - drag to rotate"></canvas>
+  <div class="db-fallback" aria-hidden="true"><div class="db-bar"></div><i class="db-plate big face" style="left:calc(50% - 150px)"></i><i class="db-plate mid face" style="left:calc(50% - 118px)"></i><i class="db-plate big face" style="left:calc(50% + 126px)"></i><i class="db-plate mid face" style="left:calc(50% + 98px)"></i></div>
+  <div class="db-caption">Drag to rotate · 20 kg</div>
+</div>
+
+
+<th:block th:fragment="scripts"><script th:src="@{/js/dumbbell3d.js}" defer></script><script th:src="@{/js/app.js}" defer></script><script th:src="@{/js/polish.js}" defer></script><script th:src="@{/js/massive.js}" defer></script></th:block>
+
+</body>
+</html>

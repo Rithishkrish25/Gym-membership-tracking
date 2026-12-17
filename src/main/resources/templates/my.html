@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Dashboard')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('my')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('My Dashboard')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
+            <!-- Own profile header: cinematic gym photo hero -->
+            <div class="hero reveal">
+                <img class="hero-bg-img" data-parallax-img th:src="@{/images/gym-profile.jpg}"
+                     style="object-position:72% 38%" alt="" aria-hidden="true">
+                <div class="hero-shade" aria-hidden="true"></div>
+                <div class="film-grain" aria-hidden="true"></div>
+                <div th:replace="~{fragments/layout :: dumbbell('db-hero')}"></div>
+                <div class="hero-copy">
+                    <div class="eyebrow eyebrow-light">My Dashboard · Train · Track · Transform</div>
+                    <h2>Welcome, <span th:text="${member.name}"></span></h2>
+                    <div class="hero-date">
+                        <span th:text="${member.email}"></span> ·
+                        Membership valid until
+                        <b th:text="${member.validUntil != null ? #temporals.format(member.validUntil, 'd MMM yyyy') : 'not activated'}"></b>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat tilt">
+                        <div class="value"><span class="lime" th:text="${member.badgeLabel}">ACTIVE</span></div>
+                        <div class="name">Status</div>
+                    </div>
+                    <div class="hero-stat tilt">
+                        <div class="value" th:text="${member.daysLeft}">0</div>
+                        <div class="name">Days Left</div>
+                    </div>
+                    <div class="hero-stat tilt">
+                        <div class="value" th:text="${stats['attendanceThisMonth']}">0</div>
+                        <div class="name">Visits This Month</div>
+                    </div>
+                    <div class="hero-stat tilt">
+                        <div class="value"><span th:text="${stats['streak']}">0</span></div>
+                        <div class="name">Day Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-error" th:if="${!member.active}" role="alert">
+                <span aria-hidden="true">⚠</span>
+                <span>Your membership has expired. Please visit the gym desk to renew your plan.</span>
+            </div>
+            <div class="alert alert-warning" th:if="${member.active and member.daysLeft <= 7}" role="alert">
+                <span aria-hidden="true">⚠</span>
+                <span>Your membership ends soon (<span th:text="${member.daysLeftLabel}"></span>). Please renew at the gym desk.</span>
+            </div>
+
+            <!-- Stats strip -->
+            <div class="panel reveal">
+                <div class="stat-strip" style="margin-top:0">
+                    <div class="stat-box">
+                        <div class="value" th:text="${stats['totalVisits']}">0</div>
+                        <div class="name">Total Visits</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value"><span th:text="${stats['totalWorkoutMinutes']}">0</span><small> min</small></div>
+                        <div class="name">Total Workout Time</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" th:if="${stats['latestWeight'] != null}"><span th:text="${stats['latestWeight']}">0</span><small> kg</small></div>
+                        <div class="value" th:if="${stats['latestWeight'] == null}">—</div>
+                        <div class="name">Latest Weight</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" th:if="${stats['weightChange'] != null}"
+                             th:text="${(stats['weightChange'] > 0 ? '+' : '') + stats['weightChange'] + ' kg'}">0 kg</div>
+                        <div class="value" th:if="${stats['weightChange'] == null}">—</div>
+                        <div class="name">Weight Change</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" th:text="${stats['memberSince'] != null ? #temporals.format(stats['memberSince'], 'd MMM yyyy') : '—'}">—</div>
+                        <div class="name">Member Since</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2 section-gap">
+                <div class="panel">
+                    <div class="panel-head"><h2>My Member Code</h2>
+                        <span class="hint">Show at the gym desk</span></div>
+                    <div th:replace="~{fragments/layout :: memberCode(${memberCode}, ${codeCells})}"></div>
+                </div>
+                <div class="panel" id="my-classes">
+                    <div class="panel-head"><h2>My Class Bookings</h2>
+                        <a class="hint" th:href="@{/classes}">Book a class →</a></div>
+                    <div class="list-rows" th:if="${!myBookings.isEmpty()}">
+                        <div class="list-row" th:each="b : ${myBookings}">
+                            <div class="grow">
+                                <b th:text="${b['className']}"></b>
+                                <small>
+                                    <span th:text="${#temporals.format(b['bookingDate'], 'EEEE, d MMM yyyy')}"></span>
+                                    · <span th:text="${b['startTime']}"></span>
+                                    · with <span th:text="${b['trainer']}"></span>
+                                </small>
+                            </div>
+                            <span class="badge badge-active">BOOKED</span>
+                        </div>
+                    </div>
+                    <div class="empty" th:if="${myBookings.isEmpty()}">
+                        <div class="empty-title">No class bookings yet</div>
+                        Open Classes to book your first seat.
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2 section-gap">
+                <!-- Attendance calendar -->
+                <div class="panel">
+                    <div th:replace="~{fragments/layout :: calendar(${calendar}, ${calendarMonthLabel})}"></div>
+                </div>
+                <!-- Current diet plan -->
+                <div class="panel" id="diet">
+                    <div class="panel-head">
+                        <h2>My Diet Plan</h2>
+                        <span class="calorie-chip" th:if="${currentDiet != null}"
+                              th:text="${currentDiet.calories + ' kcal/day'}"></span>
+                    </div>
+                    <div th:if="${currentDiet != null}">
+                        <p class="subtitle" style="margin-bottom:4px">
+                            <b th:text="${currentDiet.name}"></b> ·
+                            <span th:text="${currentDiet.goal}"></span>
+                            <span th:if="${dietAssignment != null}">
+                                · assigned by <span th:text="${dietAssignment.assignedBy}"></span>
+                                on <span th:text="${#temporals.format(dietAssignment.assignedDate, 'd MMM yyyy')}"></span>
+                            </span>
+                        </p>
+                        <div th:replace="~{fragments/layout :: mealRows(${currentDiet})}"></div>
+                        <p style="color:#5C6F6A;font-size:12.5px;margin-top:12px">
+                            General guidance only — not medical advice. Consult a doctor/dietitian for personal needs.
+                        </p>
+                    </div>
+                    <div class="empty" th:if="${currentDiet == null}">
+                        <div class="empty-title">No diet plan assigned yet</div>
+                        Ask your trainer to assign a diet plan for your goal.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log own workout -->
+            <div class="panel" id="workouts">
+                <div class="panel-head"><h2>Log My Workout</h2></div>
+                <form class="inline-form" th:action="@{/my/workouts}" method="post">
+                    <div class="form-group"><label>Activity</label>
+                        <input type="text" name="activity" list="activities" placeholder="e.g. Cardio" required>
+                        <datalist id="activities">
+                            <option value="Cardio"></option><option value="Weight Training"></option>
+                            <option value="Yoga"></option><option value="CrossFit"></option>
+                            <option value="Swimming"></option><option value="Cycling"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-group"><label>Date</label>
+                        <input type="date" name="workoutDate" th:value="${today}" th:max="${today}" required></div>
+                    <div class="form-group"><label>Minutes</label>
+                        <input type="number" name="minutes" min="1" placeholder="45" required></div>
+                    <div class="form-group"><label>Weight (kg)</label>
+                        <input type="number" name="weight" step="0.1" min="0.1" max="500" placeholder="70.5" required></div>
+                    <button type="submit" class="btn">Log Workout</button>
+                </form>
+            </div>
+
+            <div class="grid-2 section-gap">
+                <!-- Workout history -->
+                <div class="panel">
+                    <div class="panel-head"><h2>My Workout History</h2><span class="hint" th:text="${stats['workoutCount'] + ' sessions'}"></span></div>
+                    <div class="table-wrap" th:if="${!workouts.isEmpty()}">
+                        <table>
+                            <thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th></tr></thead>
+                            <tbody>
+                            <tr th:each="w : ${workouts}">
+                                <td th:text="${#temporals.format(w.workoutDate, 'd MMM yyyy')}"></td>
+                                <td th:text="${w.activity}"></td>
+                                <td th:text="${w.minutes}"></td>
+                                <td><span th:text="${w.weight}"></span> kg</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty" th:if="${workouts.isEmpty()}">
+                        <div class="empty-title">No workouts yet</div>
+                        Log your first workout above.
+                    </div>
+                </div>
+                <!-- Rate the trainer -->
+                <div class="panel" id="rate">
+                    <div class="panel-head"><h2>Rate Your Trainer</h2></div>
+                    <p class="subtitle">Choose your trainer and rate today's session. You can rate once per day.</p>
+                    <div class="alert alert-success" th:if="${ratedToday}">
+                        <span aria-hidden="true">✓</span>
+                        <span>You have already rated the trainer today. Thank you!</span>
+                    </div>
+                    <form th:action="@{/my/rating}" method="post">
+                        <div class="form-group">
+                            <label for="ratingTrainer">Trainer</label>
+                            <select id="ratingTrainer" name="trainerId" required>
+                                <option th:each="t : ${trainers}" th:value="${t.id}"
+                                        th:text="${t.name + ' · ' + t.specialization}">Head Trainer</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Your Rating</label>
+                            <!-- Star radio input: labels are in reverse order so
+                                 CSS can fill all stars up to the chosen one. -->
+                            <div class="star-input" role="radiogroup" aria-label="Star rating">
+                                <input type="radio" id="star5" name="stars" value="5" required>
+                                <label for="star5" title="5 stars">★</label>
+                                <input type="radio" id="star4" name="stars" value="4">
+                                <label for="star4" title="4 stars">★</label>
+                                <input type="radio" id="star3" name="stars" value="3">
+                                <label for="star3" title="3 stars">★</label>
+                                <input type="radio" id="star2" name="stars" value="2">
+                                <label for="star2" title="2 stars">★</label>
+                                <input type="radio" id="star1" name="stars" value="1">
+                                <label for="star1" title="1 star">★</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="comment">Comment (optional)</label>
+                            <textarea id="comment" name="comment" maxlength="500"
+                                      placeholder="e.g. Great session, form correction was very helpful"></textarea>
+                        </div>
+                        <button type="submit" class="btn">Submit Rating</button>
+                    </form>
+                    <div class="list-rows" style="margin-top:16px" th:if="${!myRatings.isEmpty()}">
+                        <div class="list-row" th:each="r, stat : ${myRatings}" th:if="${stat.index < 3}">
+                            <div class="grow">
+                                <b th:text="${r.trainerName}"></b>
+                                <small th:text="${#temporals.format(r.ratingDate, 'd MMM yyyy')}"></small>
+                            </div>
+                            <span class="stars" th:text="${r.starSymbols}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Own renewals -->
+            <div class="panel">
+                <div class="panel-head"><h2>My Membership History</h2></div>
+                <div class="table-wrap" th:if="${!renewals.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Plan</th><th>Fee</th><th>Start Date</th><th>Valid Until</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${renewals}">
+                            <td><b th:text="${r.planName}"></b></td>
+                            <td>₹<span th:text="${#numbers.formatInteger(r.fee, 1, 'COMMA')}"></span></td>
+                            <td th:text="${#temporals.format(r.startDate, 'd MMM yyyy')}"></td>
+                            <td th:text="${#temporals.format(r.endDate, 'd MMM yyyy')}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${renewals.isEmpty()}">
+                    <div class="empty-title">No renewals yet</div>
+                    Your membership history will appear here after your first renewal.
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

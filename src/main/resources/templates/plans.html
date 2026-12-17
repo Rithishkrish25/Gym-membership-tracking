@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Plans')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('plans')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Membership Plans')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Membership · Pricing', 'Membership Plans', 'Plans offered by the gym, with duration, fee and popularity.', '/images/gym-plans.jpg', 'center 50%', '')}"></div>
+            <div class="page-head page-actions">
+                <div class="row-actions">
+                    <form class="search-form" th:action="@{/plans}" method="get">
+                        <input type="search" name="search" placeholder="Search plans" th:value="${search}">
+                        <button type="submit" class="btn btn-outline">Search</button>
+                    </form>
+                    <a class="btn" th:if="${isAdmin}" th:href="@{/plans/new}">+ Add Plan</a>
+                </div>
+            </div>
+
+            <div class="plan-grid" th:if="${!plans.isEmpty()}">
+                <div class="plan-card tilt" th:each="p, stat : ${plans}"
+                     th:classappend="${p.renewalCount > 0 and p.renewalCount == maxRenewalCount} ? 'popular'">
+                    <div class="plan-tag" th:if="${p.renewalCount > 0 and p.renewalCount == maxRenewalCount}">Most Popular</div>
+                    <div class="type-band" aria-hidden="true"><span>PLAN</span></div>
+<div class="plan-name" th:text="${p.name}"></div>
+                    <div class="plan-price">₹<span th:text="${#numbers.formatInteger(p.fee, 1, 'COMMA')}"></span><small> / <span th:text="${p.days}"></span> days</small></div>
+                    <div class="plan-meta">About ₹<span th:text="${#numbers.formatDecimal(p.feePerDay, 1, 0)}"></span> per day</div>
+                    <ul class="plan-features">
+                        <li><span th:text="${p.days}"></span> days of gym access</li>
+                        <li>Daily check-in for active members</li>
+                        <li>Workout and weight tracking</li>
+                        <li><span th:text="${p.renewalCount}"></span> renewals on this plan</li>
+                    </ul>
+                    <a class="btn" th:if="${isAdmin}" th:href="@{/renewals}">Renew a Member</a>
+                    <a class="edit-link" th:if="${isAdmin}" th:href="@{/plans/{id}/edit(id=${p.id})}">Edit plan</a>
+                    <div class="plan-meta" th:if="${isTrainer}" style="margin:0;text-align:center">View only for trainer role</div>
+                </div>
+            </div>
+            <div class="panel empty" th:if="${plans.isEmpty()}">
+                <div class="empty-title">No plans found</div>
+                Try a different search, or add a new plan.
+            </div>
+
+            <!-- Equipment 3D showcase: tilt photo cards, restrained -->
+            <div class="panel reveal section-gap" style="margin-top:20px">
+                <div class="panel-head"><h2>Train With</h2>
+                    <span class="hint">Every plan includes full floor access</span></div>
+                <div class="showcase-grid">
+                    <div class="showcase-card type-showcase tilt">
+                        <div class="showcase-copy">
+                            <div class="showcase-name">Cable Station</div>
+                            <div class="showcase-spec">Strength Zone · guided resistance training</div>
+                        </div>
+                    </div>
+                    <div class="showcase-card type-showcase tilt">
+                        <div class="showcase-copy">
+                            <div class="showcase-name">Free Weights</div>
+                            <div class="showcase-spec">Dumbbells, barbells and bench press</div>
+                        </div>
+                    </div>
+                    <div class="showcase-card type-showcase tilt">
+                        <div class="showcase-copy">
+                            <div class="showcase-name">Cardio Zone</div>
+                            <div class="showcase-spec">Treadmills, ellipticals and rowing</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="subtitle" style="margin:14px 0 0">
+                    Live equipment status is on the
+                    <a th:href="@{/equipment}">Equipment page</a>.
+                </p>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

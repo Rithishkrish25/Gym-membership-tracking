@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Workouts')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('workouts')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Workouts')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Workouts · Chalk Up', 'Workouts', 'Log workouts and body weight, and see weekly activity at a glance.', '/images/gym-barbell.jpg', 'center 35%', '')}"></div>
+
+            <div class="grid-main section-gap">
+                <div class="panel reveal">
+                    <div class="panel-head">
+                        <h2>Workout Minutes — Last 7 Days</h2>
+                        <span class="hint"><b th:text="${workoutMinutesThisWeek}"></b> minutes total</span>
+                    </div>
+                    <div class="bar-chart" role="img" aria-label="Bar chart of workout minutes for the last seven days">
+                        <div class="bar-col" th:each="bar : ${weeklyChart}">
+                            <div class="bar-value" th:text="${bar['value']}">0</div>
+                            <div class="bar-track">
+                                <div class="bar-fill" th:style="'height:' + ${bar['percent']} + '%'"></div>
+                            </div>
+                            <div class="bar-label" th:text="${bar['label']}">Mon</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h2>Activity Breakdown</h2><span class="hint">Sessions logged</span></div>
+                    <div class="mini-bars" th:if="${!activityBreakdown.isEmpty()}">
+                        <div class="mini-bar-row" th:each="row : ${activityBreakdown}">
+                            <span class="name" th:text="${row['label']}"></span>
+                            <div class="mini-track"><div class="mini-fill" th:style="'width:' + ${row['percent']} + '%'"></div></div>
+                            <span class="value" th:text="${row['value']}"></span>
+                        </div>
+                    </div>
+                    <div class="empty" th:if="${activityBreakdown.isEmpty()}">
+                        <div class="empty-title">No workouts yet</div>
+                        Log the first workout below.
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head"><h2>Log a Workout</h2></div>
+                <form class="inline-form" th:action="@{/workouts}" method="post">
+                    <div class="form-group">
+                        <label for="memberId">Member</label>
+                        <select id="memberId" name="memberId" required>
+                            <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Activity</label>
+                        <input type="text" name="activity" list="activities" placeholder="e.g. Cardio" required>
+                        <datalist id="activities">
+                            <option value="Cardio"></option><option value="Weight Training"></option>
+                            <option value="Yoga"></option><option value="CrossFit"></option>
+                            <option value="Swimming"></option><option value="Cycling"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-group"><label>Date</label>
+                        <input type="date" name="workoutDate" th:value="${today}" th:max="${today}" required></div>
+                    <div class="form-group"><label>Minutes</label>
+                        <input type="number" name="minutes" min="1" placeholder="45" required></div>
+                    <div class="form-group"><label>Weight (kg)</label>
+                        <input type="number" name="weight" step="0.1" min="0.1" max="500" placeholder="70.5" required></div>
+                    <button type="submit" class="btn">Log Workout</button>
+                </form>
+                <p class="help" style="color:#5C6F6A;font-size:12.5px;margin-top:10px">
+                    Date cannot be in the future. Minutes must be more than 0. Weight must be more than 0 and at most 500 kg.
+                </p>
+            </div>
+
+            <div class="toolbar">
+                <h2>Workout History</h2>
+                <form class="search-form" th:action="@{/workouts}" method="get">
+                    <input type="search" name="search" placeholder="Search by member or activity" th:value="${search}">
+                    <button type="submit" class="btn btn-outline">Search</button>
+                </form>
+            </div>
+            <div class="panel reveal" style="padding-top:8px">
+                <div class="table-wrap" th:if="${!workouts.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Member</th><th>Date</th><th>Activity</th><th>Minutes</th><th>Weight</th></tr></thead>
+                        <tbody>
+                        <tr th:each="w : ${workouts}">
+                            <td><a th:href="@{/members/{id}(id=${w.memberId})}" th:text="${w.memberName}" style="font-weight:700;color:inherit"></a></td>
+                            <td th:text="${#temporals.format(w.workoutDate, 'd MMM yyyy')}"></td>
+                            <td><span class="chip" th:text="${w.activity}"></span></td>
+                            <td th:text="${w.minutes}"></td>
+                            <td><span th:text="${w.weight}"></span> kg</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${workouts.isEmpty()}">
+                    <div class="empty-title">No workouts found</div>
+                    Try a different search, or log a workout above.
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

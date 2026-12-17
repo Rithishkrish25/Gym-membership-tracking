@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Renewals')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('renewals')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Renewals')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Renewals · Keep Training', 'Renewals', 'Renew a membership with live date preview, and see every renewal record.', '/images/gym-renewal.jpg', 'center 45%', '')}"></div>
+
+            <div class="panel reveal">
+                <div class="panel-head"><h2>Renew a Membership</h2><span class="hint">Dates update as you choose</span></div>
+                <form th:action="@{/renewals}" method="post">
+                    <div class="inline-form">
+                        <div class="form-group">
+                            <label for="memberId">Member</label>
+                            <select id="memberId" name="memberId" required>
+                                <option th:each="m : ${members}" th:value="${m.id}"
+                                        th:selected="${selectedMemberId != null and selectedMemberId == m.id}"
+                                        th:attr="data-valid-until=${m.validUntil}, data-status=${m.status}"
+                                        th:text="${m.name + ' (' + m.status + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="planId">Plan</label>
+                            <select id="planId" name="planId" required>
+                                <option th:each="p : ${plans}" th:value="${p.id}"
+                                        th:attr="data-days=${p.days}, data-fee=${p.fee}, data-name=${p.name}"
+                                        th:text="${p.name + ' — ' + p.days + ' days — ₹' + #numbers.formatInteger(p.fee, 1, 'COMMA')}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn">Renew Membership</button>
+                    </div>
+                    <div class="preview-box" id="renewPreview" aria-live="polite"></div>
+                </form>
+            </div>
+
+            <div class="toolbar">
+                <h2>Renewal History</h2>
+                <form class="search-form" th:action="@{/renewals}" method="get">
+                    <input type="search" name="search" placeholder="Search by member or plan" th:value="${search}">
+                    <button type="submit" class="btn btn-outline">Search</button>
+                </form>
+            </div>
+            <div class="panel reveal" style="padding-top:8px">
+                <div class="table-wrap" th:if="${!renewals.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Member</th><th>Plan</th><th>Fee</th><th>Start Date</th><th>End Date</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${renewals}">
+                            <td><a th:href="@{/members/{id}(id=${r.memberId})}" th:text="${r.memberName}" style="font-weight:700;color:inherit"></a></td>
+                            <td><span class="chip" th:text="${r.planName}"></span></td>
+                            <td>₹<span th:text="${#numbers.formatInteger(r.fee, 1, 'COMMA')}"></span></td>
+                            <td th:text="${#temporals.format(r.startDate, 'd MMM yyyy')}"></td>
+                            <td th:text="${#temporals.format(r.endDate, 'd MMM yyyy')}"></td>
+                            <td><a class="btn btn-small btn-ghost" th:href="@{/renewals/{id}/receipt(id=${r.id})}">Receipt</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${renewals.isEmpty()}">
+                    <div class="empty-title">No renewals found</div>
+                    Try a different search, or renew a membership above.
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script>
+    // Live renewal preview: same date rule as GymService.renewMembership.
+    // Active member -> new period starts the day after current end date.
+    // Expired or new member -> new period starts today. End = start + days - 1.
+    (function () {
+        var memberSelect = document.getElementById('memberId');
+        var planSelect = document.getElementById('planId');
+        var box = document.getElementById('renewPreview');
+        function fmt(date) {
+            return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function update() {
+            var member = memberSelect.options[memberSelect.selectedIndex];
+            var plan = planSelect.options[planSelect.selectedIndex];
+            if (!member || !plan) { box.textContent = ''; return; }
+            var today = new Date(); today.setHours(0, 0, 0, 0);
+            var validUntil = member.getAttribute('data-valid-until');
+            var start;
+            if (validUntil) {
+                var parts = validUntil.split('-').map(Number);
+                var end = new Date(parts[0], parts[1] - 1, parts[2]);
+                start = end >= today ? new Date(end.getTime() + 86400000) : today;
+            } else {
+                start = today;
+            }
+            var days = Number(plan.getAttribute('data-days'));
+            var newEnd = new Date(start.getTime() + (days - 1) * 86400000);
+            box.innerHTML = 'New period: <b>' + fmt(start) + '</b> to <b>' + fmt(newEnd) + '</b>'
+                + ' · ' + plan.getAttribute('data-name') + ' plan (' + days + ' days)'
+                + ' · Fee <b>₹' + Number(plan.getAttribute('data-fee')).toLocaleString('en-IN') + '</b>';
+        }
+        memberSelect.addEventListener('change', update);
+        planSelect.addEventListener('change', update);
+        update();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Diet Plan Form')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('diet')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Add Diet Plan')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div class="panel form-card">
+                <h2>Add a Diet Plan</h2>
+                <p class="subtitle">Give the plan a name, goal, daily calories and the meals for one day.</p>
+                <form th:action="@{/diet-plans}" th:object="${dietPlan}" method="post">
+                    <div class="form-group">
+                        <label for="name">Plan Name</label>
+                        <input type="text" id="name" th:field="*{name}" placeholder="e.g. Weight Loss Plan" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal">Goal</label>
+                        <input type="text" id="goal" th:field="*{goal}" list="goals" placeholder="e.g. Weight Loss" required>
+                        <datalist id="goals">
+                            <option value="Weight Loss"></option>
+                            <option value="Muscle Gain"></option>
+                            <option value="Balanced"></option>
+                            <option value="High Protein"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="calories">Calories per Day (kcal)</label>
+                        <input type="number" id="calories" th:field="*{calories}" min="1" max="10000" placeholder="2000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="breakfast">Breakfast</label>
+                        <textarea id="breakfast" th:field="*{breakfast}" placeholder="e.g. 2 idli with sambar and chutney" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="lunch">Lunch</label>
+                        <textarea id="lunch" th:field="*{lunch}" placeholder="e.g. Rice, dal, vegetable curry and curd" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="dinner">Dinner</label>
+                        <textarea id="dinner" th:field="*{dinner}" placeholder="e.g. 2 phulka with paneer curry and salad" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="snacks">Snacks (optional)</label>
+                        <textarea id="snacks" th:field="*{snacks}" placeholder="e.g. Sprouts salad or one fruit"></textarea>
+                    </div>
+                    <div class="row-actions">
+                        <button type="submit" class="btn">Add Diet Plan</button>
+                        <a class="btn btn-outline" th:href="@{/diet-plans}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

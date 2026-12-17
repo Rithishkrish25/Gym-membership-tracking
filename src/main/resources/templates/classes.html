@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Classes')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('classes')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Classes')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Classes · Weekly timetable', 'Class Schedule', 'Weekly group classes with live seats left. Active members can book a seat for the next session; full classes and duplicate bookings are rejected with a clear message.', '/images/gym-classes.jpg', 'center 50%', 'tint-warm')}"></div>
+
+            <!-- Weekly schedule, grouped by day -->
+            <div class="panel reveal" th:each="day : ${scheduleByDay}">
+                <div class="panel-head">
+                    <h2 th:text="${day['dayLabel']}"></h2>
+                    <span class="hint" th:text="${#lists.size(day['classes']) + ' class(es)'}"></span>
+                </div>
+                <div class="class-grid">
+                    <div class="class-card tilt" th:each="row : ${day['classes']}"
+                         th:with="c=${row['gymClass']}">
+                        <div class="class-top">
+                            <div>
+                                <div class="class-name" th:text="${c.name}"></div>
+                                <div class="class-meta">
+                                    <span th:text="${c.dayLabel}"></span> ·
+                                    <span th:text="${c.startTime}"></span> ·
+                                    with <span th:text="${c.trainer}"></span>
+                                </div>
+                                <div class="class-meta">
+                                    Next session:
+                                    <b th:text="${#temporals.format(c.nextDate, 'EEE, d MMM yyyy')}"></b>
+                                </div>
+                            </div>
+                            <span class="badge" th:classappend="${c.full} ? 'badge-expired' : 'badge-active'"
+                                  th:text="${c.full} ? 'FULL' : ${c.seatsLeft + ' seats left'}"></span>
+                        </div>
+                        <div class="seat-track" role="img"
+                             th:aria-label="${c.booked + ' of ' + c.capacity + ' seats booked'}">
+                            <div class="seat-fill"
+                                 th:style="'width:' + ${c.capacity == 0 ? 0 : (100 * c.booked / c.capacity)} + '%'"></div>
+                        </div>
+                        <div class="class-meta">
+                            <span th:text="${c.booked}"></span> of
+                            <span th:text="${c.capacity}"></span> seats booked
+                        </div>
+
+                        <!-- Member: book / cancel own seat -->
+                        <th:block th:if="${isMember}">
+                            <form th:if="${row['myBookingId'] == null}"
+                                  th:action="@{/classes/{id}/book(id=${c.id})}" method="post">
+                                <input type="hidden" name="bookingDate" th:value="${c.nextDate}">
+                                <button type="submit" class="btn" th:disabled="${c.full}"
+                                        th:text="${c.full} ? 'Class Full' : 'Book My Seat'">Book My Seat</button>
+                            </form>
+                            <form th:if="${row['myBookingId'] != null}"
+                                  th:action="@{/classes/bookings/{bid}/cancel(bid=${row['myBookingId']})}" method="post">
+                                <span class="chip chip-booked">You are booked ✓</span>
+                                <button type="submit" class="btn btn-outline">Cancel Booking</button>
+                            </form>
+                        </th:block>
+
+                        <!-- Staff: book for a chosen member -->
+                        <form th:if="${isAdmin or isTrainer}" class="inline-form"
+                              th:action="@{/classes/{id}/book(id=${c.id})}" method="post">
+                            <div class="form-group">
+                                <label th:for="${'member-' + c.id}">Member</label>
+                                <select th:id="${'member-' + c.id}" name="memberId" required>
+                                    <option th:each="m : ${members}" th:value="${m.id}"
+                                            th:text="${m.name + ' (' + m.status + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label th:for="${'date-' + c.id}">Date</label>
+                                <input type="date" th:id="${'date-' + c.id}" name="bookingDate"
+                                       th:value="${c.nextDate}" required>
+                            </div>
+                            <button type="submit" class="btn" th:disabled="${c.full}">Book</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="panel empty" th:if="${scheduleByDay.isEmpty()}">
+                <div class="empty-title">No classes scheduled yet</div>
+                Staff can add the first weekly class below.
+            </div>
+
+            <!-- Member: own upcoming bookings -->
+            <div class="panel" th:if="${isMember}" id="my-bookings">
+                <div class="panel-head"><h2>My Bookings</h2>
+                    <span class="hint">Your upcoming class seats</span></div>
+                <div class="list-rows" th:if="${!myBookings.isEmpty()}">
+                    <div class="list-row" th:each="b : ${myBookings}">
+                        <div class="grow">
+                            <b th:text="${b['className']}"></b>
+                            <small>
+                                <span th:text="${#temporals.format(b['bookingDate'], 'EEEE, d MMM yyyy')}"></span>
+                                · <span th:text="${b['startTime']}"></span>
+                                · with <span th:text="${b['trainer']}"></span>
+                            </small>
+                        </div>
+                        <form th:action="@{/classes/bookings/{bid}/cancel(bid=${b['bookingId']})}" method="post">
+                            <button type="submit" class="btn btn-outline btn-small">Cancel</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="empty" th:if="${myBookings.isEmpty()}">
+                    <div class="empty-title">No bookings yet</div>
+                    Book a seat from the schedule above.
+                </div>
+            </div>
+
+            <!-- Staff: upcoming bookings + add class -->
+            <div class="grid-main section-gap" th:if="${isAdmin or isTrainer}">
+                <div class="panel">
+                    <div class="panel-head"><h2>Upcoming Bookings</h2>
+                        <span class="hint" th:text="${#lists.size(upcomingBookings) + ' booking(s)'}"></span></div>
+                    <div class="table-wrap" th:if="${!upcomingBookings.isEmpty()}">
+                        <table>
+                            <thead><tr><th>Member</th><th>Class</th><th>Date</th><th>Time</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="b : ${upcomingBookings}">
+                                <td th:text="${b['memberName']}" style="font-weight:650"></td>
+                                <td th:text="${b['className']}"></td>
+                                <td th:text="${#temporals.format(b['bookingDate'], 'EEE, d MMM yyyy')}"></td>
+                                <td th:text="${b['startTime']}"></td>
+                                <td>
+                                    <form th:action="@{/classes/bookings/{bid}/cancel(bid=${b['bookingId']})}" method="post">
+                                        <button type="submit" class="btn btn-outline btn-small">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty" th:if="${upcomingBookings.isEmpty()}">
+                        <div class="empty-title">No upcoming bookings</div>
+                        Bookings appear here as members reserve seats.
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h2>Add a Class</h2>
+                        <span class="hint">Weekly, repeats every week</span></div>
+                    <form th:action="@{/classes}" method="post">
+                        <div class="form-group">
+                            <label for="className">Class Name</label>
+                            <input type="text" id="className" name="name" placeholder="e.g. Pilates" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="classTrainer">Trainer</label>
+                            <select id="classTrainer" name="trainerId" required>
+                                <option th:each="t : ${trainers}" th:value="${t.id}"
+                                        th:text="${t.name + ' · ' + t.specialization}">Head Trainer</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="classDay">Day of Week</label>
+                            <select id="classDay" name="dayOfWeek" required>
+                                <option value="MONDAY">Monday</option>
+                                <option value="TUESDAY">Tuesday</option>
+                                <option value="WEDNESDAY">Wednesday</option>
+                                <option value="THURSDAY">Thursday</option>
+                                <option value="FRIDAY">Friday</option>
+                                <option value="SATURDAY">Saturday</option>
+                                <option value="SUNDAY">Sunday</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="classTime">Start Time</label>
+                            <input type="time" id="classTime" name="startTime" value="06:00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="classCapacity">Capacity (seats)</label>
+                            <input type="number" id="classCapacity" name="capacity" value="15" min="1" required>
+                        </div>
+                        <button type="submit" class="btn">Add Class</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

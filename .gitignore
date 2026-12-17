@@ -1,0 +1,28 @@
+# Maven build output
+target/
+
+# Local H2 database files (created when the app runs)
+data/
+*.db
+*.mv.db
+*.trace.db
+
+# Node / Vercel
+node_modules/
+.vercel/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Local submission notes and working assets (not part of the app)
+README.txt
+docs-src/
+assets-src/
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/

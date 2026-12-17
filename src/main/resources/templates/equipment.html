@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Equipment')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('equipment')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Equipment')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Equipment · Floor Ready', 'Equipment Tracker', 'Every machine on the floor with its zone, quantity, working status and last service date. Maintenance is due when the last service was more than 90 days ago.', '/images/gym-equipment.jpg', '72% 32%', 'tint-strong')}"></div>
+
+            <div class="cards">
+                <div class="card accent">
+                    <div class="label">Working</div>
+                    <div class="number" th:text="${workingCount}">0</div>
+                    <div class="context">of <b th:text="${#lists.size(equipmentList)}"></b> equipment items</div>
+                </div>
+                <div class="card">
+                    <div class="label">In Maintenance</div>
+                    <div class="number" th:text="${maintenanceCount}">0</div>
+                    <div class="context">Items currently out of use</div>
+                </div>
+                <div class="card">
+                    <div class="label">Service Due</div>
+                    <div class="number" th:text="${dueCount}">0</div>
+                    <div class="context">Last service more than 90 days ago</div>
+                </div>
+            </div>
+
+            <div class="equipment-grid">
+                <div class="equipment-card tilt" th:each="e, stat : ${equipmentList}">
+                    <div class="type-band" aria-hidden="true"><span>EQUIP</span></div>
+<div class="equipment-body">
+                        <div class="equipment-top">
+                            <div>
+                                <div class="equipment-name" th:text="${e.name}"></div>
+                                <div class="class-meta">
+                                    <span th:text="${e.zone}"></span> ·
+                                    Qty <span th:text="${e.quantity}"></span>
+                                </div>
+                            </div>
+                            <span class="badge" th:classappend="${e.working} ? 'badge-active' : 'badge-expired'"
+                                  th:text="${e.working} ? 'WORKING' : 'MAINTENANCE'"></span>
+                        </div>
+                        <div class="class-meta">
+                            Last serviced
+                            <b th:text="${#temporals.format(e.lastServiceDate, 'd MMM yyyy')}"></b>
+                            (<span th:text="${e.daysSinceService}"></span> days ago)
+                            <span class="chip chip-warning" th:if="${e.maintenanceDue}">SERVICE DUE</span>
+                        </div>
+                        <form th:if="${isAdmin or isTrainer}"
+                              th:action="@{/equipment/{id}/toggle(id=${e.id})}" method="post">
+                            <button type="submit" class="btn btn-outline btn-small"
+                                    th:text="${e.working} ? 'Mark Maintenance' : 'Mark Working (serviced today)'">
+                                Toggle
+                            </button>
+                        </form>
+                        <div class="class-meta" th:if="${isMember}">View only — staff update equipment status.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel empty" th:if="${equipmentList.isEmpty()}">
+                <div class="empty-title">No equipment recorded yet</div>
+                Equipment items appear here once they are added to the tracker.
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

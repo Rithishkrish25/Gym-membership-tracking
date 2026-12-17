@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access Denied')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Access Denied')}"></header>
+        <div class="container">
+            <div class="panel denied-card">
+                <div class="denied-icon" aria-hidden="true">!</div>
+                <h2>This page is not available for your role</h2>
+                <p class="subtitle" style="margin-top:10px">
+                    You are logged in as <b th:text="${currentUser}"></b>
+                    (<span th:text="${currentRole}"></span>), and this page needs a
+                    different role. If you think this is a mistake, please contact the gym admin.
+                </p>
+                <div class="row-actions" style="justify-content:center">
+                    <a class="btn" th:if="${isMember}" th:href="@{/my}">Back to My Dashboard</a>
+                    <a class="btn" th:if="${isAdmin or isTrainer}" th:href="@{/dashboard}">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

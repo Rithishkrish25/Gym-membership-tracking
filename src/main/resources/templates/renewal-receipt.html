@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Renewal Receipt')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('renewals')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Renewal Receipt')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div class="receipt reveal" data-celebrate="1">
+                <div class="receipt-head">
+                    <svg class="success-check" viewBox="0 0 76 76" aria-hidden="true">
+                        <circle cx="38" cy="38" r="34"/>
+                        <path d="M24 39.5 34 49 53 28"/>
+                    </svg>
+                    <h1>Gym Membership and Fitness Tracker</h1>
+                    <div class="sub">Membership Renewal Receipt · Code2Career Project 06</div>
+                </div>
+                <div class="receipt-rows">
+                    <div class="receipt-row"><span class="k">Receipt No.</span><span class="v" th:text="${'R-' + renewal.id}"></span></div>
+                    <div class="receipt-row"><span class="k">Member</span><span class="v" th:text="${renewal.memberName}"></span></div>
+                    <div class="receipt-row"><span class="k">Email</span><span class="v" th:text="${member.email}"></span></div>
+                    <div class="receipt-row"><span class="k">Plan</span><span class="v" th:text="${renewal.planName}"></span></div>
+                    <div class="receipt-row"><span class="k">Period Start</span>
+                        <span class="v" th:text="${#temporals.format(renewal.startDate, 'd MMM yyyy')}"></span></div>
+                    <div class="receipt-row"><span class="k">Valid Until</span>
+                        <span class="v" th:text="${#temporals.format(renewal.endDate, 'd MMM yyyy')}"></span></div>
+                    <div class="receipt-row"><span class="k">Status</span>
+                        <span class="v"><span class="badge badge-active">ACTIVE</span></span></div>
+                </div>
+                <div class="receipt-total">
+                    <span>Plan Fee</span>
+                    <span>₹<span th:text="${#numbers.formatInteger(renewal.fee, 1, 'COMMA')}"></span></span>
+                </div>
+                <p style="text-align:center;color:#5C6F6A;font-size:13px;margin-top:18px">
+                    Thank you for renewing. Please show this receipt at the gym desk if asked.<br>
+                    Issued on <span th:text="${#temporals.format(today, 'd MMM yyyy')}"></span> · Ramco Institute of Technology
+                </p>
+            </div>
+            <div class="print-actions">
+                <button type="button" class="btn" onclick="window.print()">Print Receipt</button>
+                <a class="btn btn-outline" th:href="@{/members/{id}(id=${member.id})}">Back to Member</a>
+                <a class="btn btn-outline" th:if="${isAdmin}" th:href="@{/renewals}">All Renewals</a>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

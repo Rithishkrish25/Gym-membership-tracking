@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Member Form')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('members')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar(${member.id == null ? 'Register Member' : 'Edit Member'})}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div class="panel form-card">
+                <h2 th:text="${member.id == null ? 'Register a New Member' : 'Edit Member Details'}"></h2>
+                <p class="subtitle" th:text="${member.id == null
+                    ? 'After registering, choose a plan and renew to activate the membership. The member can log in with their email.'
+                    : 'Update the name or email. If the email changes, the member login username changes with it. Membership dates are changed only by renewing.'}"></p>
+                <form th:action="${member.id == null ? '/members' : '/members/' + member.id}" th:object="${member}" method="post">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" th:field="*{name}" placeholder="e.g. Arun Kumar" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" th:field="*{email}" placeholder="e.g. arun@example.com" required>
+                        <div class="help">Email must be valid and unique. It also becomes the member's login username.</div>
+                    </div>
+                    <div class="form-group" th:if="${member.id == null}">
+                        <label for="loginPassword">Member Login Password (optional)</label>
+                        <input type="text" id="loginPassword" name="loginPassword"
+                               placeholder="Leave blank for default: member123" autocomplete="off">
+                        <div class="help">The member signs in with their email and this password. Minimum 6 characters.</div>
+                    </div>
+                    <div class="row-actions">
+                        <button type="submit" class="btn" th:text="${member.id == null ? 'Register Member' : 'Update Member'}"></button>
+                        <a class="btn btn-outline" th:href="@{/members}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

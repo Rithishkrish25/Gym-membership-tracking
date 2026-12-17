@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Member Card')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('members')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Member Card')}"></header>
+        <div class="container">
+            <div class="member-card-print">
+                <div class="member-card-banner" aria-hidden="true">
+                    <div class="card-gradient" aria-hidden="true"></div>
+                </div>
+                <div class="card-head">
+                    <h1>Gym Membership and Fitness Tracker</h1>
+                    <div class="sub">Member Card · Code2Career Project 06</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px">
+                    <span class="avatar avatar-lg" th:classappend="${member.avatarClass}" th:text="${member.initials}">AK</span>
+                    <div>
+                        <div style="font-size:21px;font-weight:780" th:text="${member.name}"></div>
+                        <div style="color:#5C6F6A" th:text="${member.email}"></div>
+                        <span class="badge" th:classappend="${member.badgeClass}" th:text="${member.badgeLabel}"></span>
+                    </div>
+                </div>
+                <div class="receipt-rows">
+                    <div class="receipt-row"><span class="k">Member ID</span><span class="v" th:text="${member.id}"></span></div>
+                    <div class="receipt-row"><span class="k">Member Code</span><span class="v" th:text="${memberCode}"></span></div>
+                    <div class="receipt-row"><span class="k">Member Since</span>
+                        <span class="v" th:text="${stats['memberSince'] != null ? #temporals.format(stats['memberSince'], 'd MMM yyyy') : '—'}"></span></div>
+                    <div class="receipt-row"><span class="k">Valid Until</span>
+                        <span class="v" th:text="${member.validUntil != null ? #temporals.format(member.validUntil, 'd MMM yyyy') : 'Not activated'}"></span></div>
+                    <div class="receipt-row"><span class="k">Time Left</span><span class="v" th:text="${member.daysLeftLabel}"></span></div>
+                    <div class="receipt-row"><span class="k">Visits This Month</span><span class="v" th:text="${stats['attendanceThisMonth']}"></span></div>
+                </div>
+                <div th:replace="~{fragments/layout :: memberCode(${memberCode}, ${codeCells})}"></div>
+                <p style="text-align:center;color:#5C6F6A;font-size:13px;margin-top:18px">
+                    Please show this card at the gym desk for check-in.<br>
+                    Printed on <span th:text="${#temporals.format(today, 'd MMM yyyy')}"></span> · Ramco Institute of Technology
+                </p>
+            </div>
+            <div class="print-actions">
+                <button type="button" class="btn" onclick="window.print()">Print Card</button>
+                <a class="btn btn-outline" th:href="@{/members/{id}(id=${member.id})}">Back to Member</a>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

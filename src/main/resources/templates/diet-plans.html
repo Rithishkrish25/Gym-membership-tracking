@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Diet Plans')}"></head>
+<body>
+<div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar('diet')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar('Diet Plans')}"></header>
+        <div class="container">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+            <div th:replace="~{fragments/layout :: pageHero('Diet Plans · Fuel The Work', 'Diet Plans', 'Diet plans for every goal. Assign a plan and the member sees it on their own page.', '/images/gym-diet.jpg', 'center 60%', '')}"></div>
+            <div class="page-head page-actions">
+                <a class="btn" th:href="@{/diet-plans/new}">+ Add Diet Plan</a>
+            </div>
+
+            <div class="disclaimer">
+                General guidance only — not medical advice. Consult a doctor/dietitian for personal needs.
+            </div>
+
+            <!-- Diet plan cards -->
+            <div class="diet-grid" th:if="${!dietPlans.isEmpty()}">
+                <div class="diet-card tilt" th:each="d, stat : ${dietPlans}">
+                    <div class="type-band" aria-hidden="true"><span>DIET</span></div>
+<div class="diet-head">
+                        <div>
+                            <div class="diet-name" th:text="${d.name}"></div>
+                            <div class="diet-goal" th:text="${d.goal}"></div>
+                        </div>
+                        <span class="calorie-chip" th:text="${d.calories + ' kcal/day'}"></span>
+                    </div>
+                    <div th:replace="~{fragments/layout :: mealRows(${d})}"></div>
+                </div>
+            </div>
+            <div class="panel empty" th:if="${dietPlans.isEmpty()}">
+                <div class="empty-title">No diet plans yet</div>
+                Add the first diet plan to assign it to members.
+            </div>
+
+            <div class="grid-main">
+                <!-- Assign a diet plan to a member -->
+                <div class="panel">
+                    <div class="panel-head"><h2>Assign Diet Plan</h2></div>
+                    <p class="subtitle">Choose a member and a diet plan. The latest assignment becomes the member's current diet.</p>
+                    <form class="inline-form" th:action="@{/diet-plans/assign}" method="post">
+                        <div class="form-group">
+                            <label for="memberId">Member</label>
+                            <select id="memberId" name="memberId" required>
+                                <option th:each="m : ${members}" th:value="${m.id}"
+                                        th:text="${m.name + ' (' + m.badgeLabel + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dietPlanId">Diet Plan</label>
+                            <select id="dietPlanId" name="dietPlanId" required>
+                                <option th:each="d : ${dietPlans}" th:value="${d.id}"
+                                        th:text="${d.name + ' — ' + d.calories + ' kcal'}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn">Assign Diet</button>
+                    </form>
+                </div>
+                <!-- Recent assignments -->
+                <div class="panel">
+                    <div class="panel-head"><h2>Recent Assignments</h2></div>
+                    <div class="list-rows" th:if="${!recentAssignments.isEmpty()}">
+                        <div class="list-row" th:each="a : ${recentAssignments}">
+                            <div class="grow">
+                                <b><a th:href="@{/members/{id}(id=${a.memberId})}" th:text="${a.memberName}" style="color:inherit"></a></b>
+                                <small><span th:text="${a.dietPlanName}"></span> · <span th:text="${a.calories}"></span> kcal · by <span th:text="${a.assignedBy}"></span></small>
+                            </div>
+                            <span class="chip" th:text="${#temporals.format(a.assignedDate, 'd MMM')}"></span>
+                        </div>
+                    </div>
+                    <div class="empty" th:if="${recentAssignments.isEmpty()}">
+                        <div class="empty-title">No assignments yet</div>
+                        Assign a diet plan using the form.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
